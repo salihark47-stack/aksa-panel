@@ -123,6 +123,7 @@ td.in input{width:110px;padding:4px 6px;text-align:right}td.in input.w{width:160
 .hero{margin-top:12px;padding:12px 14px;background:var(--pri2);border:1px solid #b9dcdc;border-radius:12px}.hero .k{font-size:13px;color:var(--muted)}.hero .v{font-size:28px;font-weight:800;margin:2px 0}
 .pw{position:relative;display:block}.pw input{width:100%;padding-right:74px}.pwt{position:absolute;right:4px;top:50%;transform:translateY(-50%);border:0;background:transparent;color:var(--pri);font:inherit;font-size:13px;font-weight:600;padding:6px 8px;cursor:pointer;border-radius:7px}.pwt:hover{background:var(--pri2)}
 .seg{display:flex;gap:4px}
+th.sortable{cursor:pointer;user-select:none}th.sortable:hover{color:var(--ink)}th .sar{color:var(--pri)}
 a.docl{color:inherit;text-decoration:underline;text-decoration-color:#9cc9c7;text-underline-offset:3px;cursor:pointer}a.docl:hover{color:var(--pri);text-decoration-color:var(--pri)}
 .drep{position:fixed;inset:0;background:rgba(10,30,34,.45);z-index:100;overflow-y:auto;padding:28px 16px}.drep[hidden]{display:none}
 .drep-box{background:#fff;max-width:1100px;margin:0 auto;border-radius:16px;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
@@ -624,11 +625,11 @@ function renderAylik(){
   main.innerHTML=`<div class="printhead"><h2>${esc(S.settings.clinicName||'')} — ${monthName(m)} Aylık Hesap</h2></div>
   <div class="card"><div class="row between"><h2 style="margin:0">Doktor ödemeleri</h2>${monthBar()}
     <div class="row noprint"><button class="b s" data-act="xlsMonth">Ayı Excel'e aktar</button><button class="b s" data-act="print">Yazdır / PDF</button><button class="b s p" data-act="mailMonth">Ay sonu raporunu e-postayla gönder</button></div></div>
-    <p class="muted small noprint">Doktorun adına tıklayınca ayrıntılı raporu açılır. Fatura, banka, sigorta, implant adedi ve "diğer" alanlarını tabloya yazın. Banka/sigorta boş kalırsa doktorun varsayılan değeri kullanılır. "Diğer"e eksi değer de yazılabilir.</p>
-    <div class="scroll"><table class="sticky1"><thead><tr><th class="l">Doktor</th><th>Genel</th><th>İade</th><th>Sonuç</th><th>Teknisyen</th><th>Sonuç</th><th>Oran</th><th>Yüzde</th><th>Avans</th><th>Sonuç</th><th>KK</th><th>Fatura</th><th>KK − Fatura</th><th>KK kesinti</th><th>Sonuç</th><th>Banka</th><th>Sonuç</th><th>Sigorta</th><th>Sonuç</th><th>İmplant adet</th><th>İmplant tutar</th><th>Diğer (+/−)</th><th>NET ÖDEME</th></tr></thead>
+    <p class="muted small noprint">Sütun başlığına tıklayınca o sütuna göre sıralanır (tekrar tıklayınca ters çevrilir). Doktorun adına tıklayınca ayrıntılı raporu açılır. Fatura, banka, sigorta, implant adedi ve "diğer" alanlarını tabloya yazın. Banka/sigorta boş kalırsa doktorun varsayılan değeri kullanılır. "Diğer"e eksi değer de yazılabilir.</p>
+    <div class="scroll"><table class="sticky1" data-sort="aylik"><thead><tr><th class="l">Doktor</th><th>Genel</th><th>İade</th><th>Sonuç</th><th>Teknisyen</th><th>Sonuç</th><th>Oran</th><th>Yüzde</th><th>Avans</th><th>Sonuç</th><th>KK</th><th>Fatura</th><th>KK − Fatura</th><th>KK kesinti</th><th>Sonuç</th><th>Banka</th><th>Sonuç</th><th>Sigorta</th><th>Sonuç</th><th>İmplant adet</th><th>İmplant tutar</th><th>Diğer (+/−)</th><th>NET ÖDEME</th></tr></thead>
     <tbody>${rows||'<tr><td class="l muted" colspan="23">Hakediş hesaplanan doktor yok.</td></tr>'}${docs.length?`<tr class="tot" id="aylikTot">${totRow(m,docs)}</tr>`:''}</tbody></table></div></div>
   <div class="grid2" style="grid-template-columns:1fr 1fr"><div class="card"><h2>Teknisyen ödemeleri</h2><div id="techBox"></div></div><div class="card"><h2>Ay özeti</h2><div class="kpis" id="aySummary"></div></div></div><div id="ayStats"></div>`;
-  updateAylik(true)}
+  updateAylik(true);applySort('aylik')}
 function totRow(m,docs){const cs=docs.map(d=>calcDoc(m,d)),T=f=>sum(cs.map(c=>c[f])),c=f=>`<td>${fmtc(T(f))}</td>`;
   return`<td class="l">TOPLAM</td>${c('genel')}${c('iade')}${c('s1')}${c('tek')}${c('s2')}<td></td>${c('yuzde')}${c('avans')}${c('s3')}${c('kk')}${c('fatura')}${c('kkNet')}${c('kkKes')}${c('s4')}${c('banka')}${c('s5')}${c('sigorta')}${c('s6')}<td>${fmt(T('impAdet'))}</td>${c('impTutar')}${c('diger')}<td class="netc">${fmtc(T('net'))}</td>`}
 function updateAylik(skipCells){drawAyStats();
@@ -1613,15 +1614,32 @@ function drawAyStats(){const el=$('ayStats');if(!el)return;const m=U.month;
      <div class="kpis"><div class="kpi"><div class="k">Açık gün</div><div class="v">${C.n}</div></div><div class="kpi"><div class="k">Günlük ortalama ciro</div><div class="v">${fmtc(Math.round(C.avg))}</div></div>
       <div class="kpi"><div class="k">En yoğun gün</div><div class="v">${C.best?fmtc(C.best.c.toplam):'—'}</div><div class="small muted">${C.best?trDate(C.best.k)+' · '+WD[wdi(C.best.k)]:''}</div></div>
       <div class="kpi"><div class="k">Günde ortalama çalışan hekim</div><div class="v">${fmt(Math.round(C.docPerDay*10)/10)}</div></div></div>
-     <h3>Doktor bazında</h3><div class="scroll"><table class="sticky1"><thead><tr><th class="l">Doktor</th><th>Geldiği gün</th><th>Genel</th><th>Günlük ort.</th><th class="l">En yüksek gün</th><th>Ciro payı</th><th>KK oranı</th><th>İade</th><th>Avans</th><th>Net ödeme</th><th>Net / gün</th><th>Geçen aya göre</th></tr></thead><tbody>
+     <h3>Doktor bazında <span class="muted small" style="font-weight:400">· sıralamak için sütun başlığına tıklayın</span></h3><div class="scroll"><table class="sticky1" data-sort="ayStats"><thead><tr><th class="l">Doktor</th><th>Geldiği gün</th><th>Genel</th><th>Günlük ort.</th><th class="l">En yüksek gün</th><th>Ciro payı</th><th>KK oranı</th><th>İade</th><th>Avans</th><th>Net ödeme</th><th>Net / gün</th><th>Geçen aya göre</th></tr></thead><tbody>
       ${L.map(s=>`<tr><td class="l"><b>${docLink(s.d.id,s.d.name)}</b></td><td><b>${s.n}</b></td><td>${fmt(s.c.genel)}</td><td>${fmt(Math.round(s.avg))}</td><td class="l small">${s.best?`${fmt(s.best.v)} · ${trDate(s.best.k)}`:''}</td><td>%${fmt(Math.round(s.share*10)/10)}</td><td>%${fmt(Math.round(s.kkPct))}</td><td>${s.c.iade?fmt(s.c.iade):''}</td><td>${s.c.avans?fmt(s.c.avans):''}</td><td><b>${fmtc(s.c.net)}</b></td><td>${s.n?fmt(Math.round(s.netDay)):''}</td><td>${pc(s.chg)}</td></tr>`).join('')}</tbody></table></div>
-     <div class="g2e"><div><h3>Hangi doktor haftanın hangi günü geldi</h3><div class="scroll"><table class="sticky1"><thead><tr><th class="l">Doktor</th>${WD.map(w=>`<th>${w}</th>`).join('')}</tr></thead><tbody>
+     <div class="g2e"><div><h3>Hangi doktor haftanın hangi günü geldi</h3><div class="scroll"><table class="sticky1" data-sort="ayWd"><thead><tr><th class="l">Doktor</th>${WD.map(w=>`<th>${w}</th>`).join('')}</tr></thead><tbody>
       ${L.filter(s=>s.n).map(s=>`<tr><td class="l">${docLink(s.d.id,s.d.name)}</td>${s.wk.map(v=>`<td class="${v?'':'muted'}">${v||'·'}</td>`).join('')}</tr>`).join('')}</tbody></table></div><div class="muted small" style="margin-top:4px">Hücredeki sayı o gün kaç kez geldiğini gösterir.</div></div>
-      <div><h3>Haftanın günlerine göre ortalama ciro</h3><div class="hbars">${C.wk.map((w,i)=>w.n?`<div class="hb" title="${WD[i]}: ${w.n} gün, ortalama ${fmt(Math.round(w.t/w.n))} ₺"><div class="hbk">${WD[i]} <span class="muted small">(${w.n} gün)</span></div><div class="hbt"><div style="width:${(w.t/w.n)/mxw*100}%;background:${C1}"></div></div><div class="hbv">${fmt(Math.round(w.t/w.n))}</div></div>`:'').join('')}</div></div></div></div>`});
+      <div><h3>Haftanın günlerine göre ortalama ciro</h3><div class="hbars">${C.wk.map((w,i)=>w.n?`<div class="hb" title="${WD[i]}: ${w.n} gün, ortalama ${fmt(Math.round(w.t/w.n))} ₺"><div class="hbk">${WD[i]} <span class="muted small">(${w.n} gün)</span></div><div class="hbt"><div style="width:${(w.t/w.n)/mxw*100}%;background:${C1}"></div></div><div class="hbv">${fmt(Math.round(w.t/w.n))}</div></div>`:'').join('')}</div></div></div></div>`;applySort('ayStats');applySort('ayWd')});
   go();if(!ALL.m)loadAll().then(go).catch(()=>{})}
 function shIstatistik(m){const L=withAll(()=>docStats(m)),C=withAll(()=>clinicStats(m));const rows=[[{v:(S.settings.clinicName||'')+' — '+monthName(m)+' İstatistikler',b:1}],[],H(['Açık gün','Toplam ciro','Günlük ortalama','En yoğun gün','En yoğun gün cirosu']),[C.n,C.tot,Math.round(C.avg),C.best?trDate(C.best.k):'',C.best?C.best.c.toplam:''],[],
   H(['Doktor','Geldiği gün','Genel','Günlük ort.','En yüksek gün','En yüksek tutar','Ciro payı %','KK oranı %','İade','Avans','Net ödeme','Net / gün','Geçen aya göre %',...WD])];
   L.forEach(s=>rows.push([s.d.name,s.n,s.c.genel,Math.round(s.avg),s.best?trDate(s.best.k):'',s.best?s.best.v:'',Math.round(s.share*10)/10,Math.round(s.kkPct),s.c.iade,s.c.avans,s.c.net,Math.round(s.netDay),s.chg==null?'':Math.round(s.chg),...s.wk]));return{name:'İstatistik',rows}}
+/* ================= SIRALANABİLİR TABLOLAR ================= */
+// <table data-sort="anahtar"> başlığına tıklayınca sıralar; seçim sayfa yenilenene kadar hatırlanır.
+const SORT={};
+function cellVal(c){if(!c)return null;const i=c.querySelector('input');let t=(i?i.value:c.textContent).trim();if(!t||t==='—'||t==='·'||t==='yok')return null;
+  const dm=t.match(/^(\d{2})\.(\d{2})\.(\d{4})/);if(dm&&!/^\d{2}\.\d{2}\.\d{4}\s*$/.test(t)&&/\d{1,3}(\.\d{3})+\s*·/.test(t)){/* "19.646 · 26.11.2026" → tutar */}
+  if(/^\d{2}\.\d{2}\.\d{4}$/.test(t))return{n:+(dm[3]+dm[2]+dm[1])};
+  const nm=t.replace(/\s*₺/g,'').match(/^([+\-−]?)%?\s*([\d.]+(?:,\d+)?)%?/);if(nm){const v=parseFloat(nm[2].replace(/\./g,'').replace(',','.'));if(!isNaN(v))return{n:(nm[1]==='-'||nm[1]==='−')?-v:v}}
+  return{s:t.toLocaleLowerCase('tr')}}
+function applySort(key){const tb=document.querySelector(`table[data-sort="${key}"]`);if(!tb)return;const st=SORT[key];
+  tb.querySelectorAll('thead th').forEach((th,i)=>{th.classList.add('sortable');th.dataset.si=i;th.setAttribute('aria-sort',st&&st.i===i?(st.dir>0?'ascending':'descending'):'none');const ar=th.querySelector('.sar');if(ar)ar.remove();if(st&&st.i===i)th.insertAdjacentHTML('beforeend',`<span class="sar">${st.dir>0?' ▲':' ▼'}</span>`)});
+  if(!st)return;const body=tb.tBodies[0];const rows=[...body.rows],data=rows.filter(r=>!r.classList.contains('tot')&&r.cells.length>1),tot=rows.filter(r=>!data.includes(r));
+  data.sort((a,b)=>{const x=cellVal(a.cells[st.i]),y=cellVal(b.cells[st.i]);if(!x&&!y)return 0;if(!x)return 1;if(!y)return-1;
+    if(x.n!=null&&y.n!=null)return(x.n-y.n)*st.dir;return String(x.s??x.n).localeCompare(String(y.s??y.n),'tr')*st.dir});
+  data.concat(tot).forEach(r=>body.appendChild(r))}
+document.addEventListener('click',e=>{const th=e.target.closest('table[data-sort] thead th');if(!th||e.target.closest('a,input,button,select'))return;const tb=th.closest('table'),key=tb.dataset.sort,i=+th.dataset.si||[...th.parentNode.children].indexOf(th);
+  const first=[...tb.tBodies[0].rows].map(r=>cellVal(r.cells[i])).find(Boolean);const def=first&&first.n!=null?-1:1;const st=SORT[key];
+  SORT[key]=st&&st.i===i?{i,dir:-st.dir}:{i,dir:def};applySort(key)});
 
 /* ===== PAROLALI EXCEL (Office şifreleme) ===== */
 const rdU32=(a,o)=>new DataView(a.buffer,a.byteOffset,a.byteLength).getUint32(o,true);

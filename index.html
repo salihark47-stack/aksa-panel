@@ -122,7 +122,18 @@ td.in input{width:110px;padding:4px 6px;text-align:right}td.in input.w{width:160
 .hbars{display:grid;gap:5px}.hb{display:grid;grid-template-columns:minmax(90px,38%) 1fr auto;gap:8px;align-items:center;font-size:13px}.hbk{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hbt{background:#eef1f4;border-radius:4px;height:12px;overflow:hidden}.hbt div{height:100%;border-radius:0 4px 4px 0}.hbv{font-variant-numeric:tabular-nums;min-width:64px;text-align:right}
 .hero{margin-top:12px;padding:12px 14px;background:var(--pri2);border:1px solid #b9dcdc;border-radius:12px}.hero .k{font-size:13px;color:var(--muted)}.hero .v{font-size:28px;font-weight:800;margin:2px 0}
 .pw{position:relative;display:block}.pw input{width:100%;padding-right:74px}.pwt{position:absolute;right:4px;top:50%;transform:translateY(-50%);border:0;background:transparent;color:var(--pri);font:inherit;font-size:13px;font-weight:600;padding:6px 8px;cursor:pointer;border-radius:7px}.pwt:hover{background:var(--pri2)}
-.seg{display:flex;gap:4px}tr.late td{background:#fff4f2}.ptabs{flex-wrap:wrap}.kpi-bad{background:#fff4f2;border-color:#f3c3be}.kpi-bad .v{color:var(--red)}a.b{text-decoration:none;display:inline-block}.cklist{display:grid;gap:4px}.ck{display:grid;grid-template-columns:22px 1fr auto;gap:8px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:10px;cursor:pointer;font-size:14px}.ck input{width:18px;height:18px;margin:0;accent-color:var(--pri)}.ck.on{background:var(--pri2);border-color:#b9dcdc}.ck.on span{color:var(--muted)}.ck em{font-style:normal;font-size:12px;color:var(--muted);white-space:nowrap}@media(max-width:700px){.ck{grid-template-columns:22px 1fr}.ck em{grid-column:2}}
+.seg{display:flex;gap:4px}
+a.docl{color:inherit;text-decoration:underline;text-decoration-color:#9cc9c7;text-underline-offset:3px;cursor:pointer}a.docl:hover{color:var(--pri);text-decoration-color:var(--pri)}
+.drep{position:fixed;inset:0;background:rgba(10,30,34,.45);z-index:100;overflow-y:auto;padding:28px 16px}.drep[hidden]{display:none}
+.drep-box{background:#fff;max-width:1100px;margin:0 auto;border-radius:16px;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.drep-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:6px}.drep-head h2{margin:0;font-size:24px;letter-spacing:-.015em}
+.mbar{display:flex;align-items:center;gap:8px}.drs{margin-bottom:14px}.drs h3{margin:14px 0 6px}
+.drcalc td{padding:6px 8px}.drcalc tr.b td{font-weight:600}.drcalc tr.sub td{background:#f6f9f8;font-weight:600}.drcalc tr.tot td{font-size:16px}
+.kpi-net{background:var(--pri2);border-color:#b9dcdc}.kpi-net .v{color:var(--pri)}
+.mini{position:relative;height:18px;background:#eef1f4;border-radius:4px;overflow:hidden}.mini i{position:absolute;left:0;top:0;bottom:0;background:#9fd3cf;border-radius:0 4px 4px 0}.mini span{position:relative;font-size:12px;padding-left:6px;line-height:18px;font-variant-numeric:tabular-nums}
+.printonly{display:none}body.drep-open{overflow:hidden}
+@media(max-width:700px){.drep{padding:0}.drep-box{border-radius:0;padding:14px;min-height:100%}.drep-head h2{font-size:20px}}
+@media print{body.drep-open #app,body.drep-open #login,body.drep-open .lwrap{display:none!important}body.drep-open .drep{position:static;background:none;padding:0;overflow:visible}body.drep-open .drep-box{box-shadow:none;padding:0}.printonly{display:block;margin-bottom:8px}}tr.late td{background:#fff4f2}.ptabs{flex-wrap:wrap}.kpi-bad{background:#fff4f2;border-color:#f3c3be}.kpi-bad .v{color:var(--red)}a.b{text-decoration:none;display:inline-block}.cklist{display:grid;gap:4px}.ck{display:grid;grid-template-columns:22px 1fr auto;gap:8px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:10px;cursor:pointer;font-size:14px}.ck input{width:18px;height:18px;margin:0;accent-color:var(--pri)}.ck.on{background:var(--pri2);border-color:#b9dcdc}.ck.on span{color:var(--muted)}.ck em{font-style:normal;font-size:12px;color:var(--muted);white-space:nowrap}@media(max-width:700px){.ck{grid-template-columns:22px 1fr}.ck em{grid-column:2}}
 .alist{display:grid;gap:6px}.al{display:grid;grid-template-columns:190px 1fr;gap:10px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);font-size:13px}.al b{font-weight:600}.al-min,.al-skt0{background:#fff4f2;border-color:#f3c3be}.al-skt{background:#fff8e6;border-color:#f3dca1}.al-fiyat{background:#eaf6ee;border-color:#bfe3cb}@media(max-width:700px){.al{grid-template-columns:1fr;gap:2px}}.g2e{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;margin-top:14px}@media(max-width:700px){.g2e{grid-template-columns:minmax(0,1fr)}}.cat-s{font-size:12px;padding:2px 4px;margin-top:3px;max-width:100%}
 .hint{background:#fff8e6;border:1px solid #f3dca1;border-radius:8px;padding:8px 10px;font-size:13px;margin:8px 0}
 pre{background:#0f1720;color:#e6edf3;padding:12px;border-radius:8px;overflow:auto;font-size:12px}
@@ -481,7 +492,7 @@ function renderGenel(){
     <div class="row" style="margin-bottom:12px"><button class="b s" data-act="dayPrev">‹</button><input type="date" id="dayDate" value="${d}"><button class="b s" data-act="dayNext">›</button><button class="b s" data-act="dayToday">Bugün</button></div>
     ${docs.length?'':`<div class="hint">Henüz doktor yok.${isAdmin()?' Yönetim sekmesinden doktor ekleyin.':' Yöneticinizden doktorları eklemesini isteyin.'}</div>`}
     <table><thead><tr><th class="l">Doktor / başlık</th><th>Bugünkü kazanç (₺)</th></tr></thead><tbody>
-    ${docs.map(x=>`<tr><td class="l">${esc(x.name)}</td><td class="in"><input inputmode="decimal" data-earn="${x.id}" placeholder="0"></td></tr>`).join('')}</tbody></table>
+    ${docs.map(x=>`<tr><td class="l">${docLink(x.id,x.name)}</td><td class="in"><input inputmode="decimal" data-earn="${x.id}" placeholder="0"></td></tr>`).join('')}</tbody></table>
     <h3>Harcamalar</h3>
     <div class="row"><label class="f">Günün toplam harcaması<input class="num" inputmode="decimal" id="dayH" placeholder="0"></label><label class="f">İçindeki vergi<input class="num" inputmode="decimal" id="dayV" placeholder="0"></label></div>
     <div id="expList"></div>
@@ -514,7 +525,7 @@ function renderMonthTable(){
   const T={toplam:0,harcama:0,vergi:0,kalan:0,kk:0,net:0},DT={};
   const rows=days.map(k=>{const x=getDay(k),c=dayCalc(k);Object.keys(T).forEach(f=>T[f]+=c[f]);docs.forEach(d=>DT[d.id]=(DT[d.id]||0)+(+x.e[d.id]||0));
     return`<tr class="click ${k===U.date?'sel':''}" data-act="goDay" data-d="${k}"><td class="l">${trDate(k)}</td>${docs.map(d=>`<td>${x.e[d.id]?fmt(x.e[d.id]):''}</td>`).join('')}<td><b>${fmt(c.toplam)}</b></td><td title="${esc(expList(x).map(e=>(e.d||'—')+': '+fmt(e.a)).join('\n'))}">${fmt(c.harcama)}</td><td>${c.vergi?fmt(c.vergi):''}</td><td>${fmt(c.kalan)}</td><td>${fmt(c.kk)}</td><td class="netc">${fmtc(c.net)}</td><td class="l small muted note">${esc(x.n)}</td></tr>`}).join('');
-  el.innerHTML=`<table class="sticky1"><thead><tr><th class="l">Tarih</th>${docs.map(d=>`<th>${esc(d.name)}</th>`).join('')}<th>Toplam</th><th>Harcama</th><th>Vergi</th><th>Kalan</th><th>Kredi kartı</th><th>Net</th><th class="l">Not</th></tr></thead><tbody>${rows}
+  el.innerHTML=`<table class="sticky1"><thead><tr><th class="l">Tarih</th>${docs.map(d=>`<th>${docLink(d.id,d.name)}</th>`).join('')}<th>Toplam</th><th>Harcama</th><th>Vergi</th><th>Kalan</th><th>Kredi kartı</th><th>Net</th><th class="l">Not</th></tr></thead><tbody>${rows}
   <tr class="tot"><td class="l">AY TOPLAMI</td>${docs.map(d=>`<td>${fmt(DT[d.id])}</td>`).join('')}<td>${fmt(T.toplam)}</td><td>${fmt(T.harcama)}</td><td>${fmt(T.vergi)}</td><td>${fmt(T.kalan)}</td><td>${fmt(T.kk)}</td><td class="netc">${fmtc(T.net)}</td><td></td></tr></tbody></table>
   <div class="muted small" style="margin-top:6px">Satıra tıklayınca o günü açar.<span class="hide-m"> Harcama hücresinin üzerine gelince kalemleri görürsünüz.</span><span class="only-mi">Tabloyu sağa kaydırarak tüm sütunları görebilirsiniz.</span></div>`}
 function setDate(d){U.date=d;U.month=ym(d);syncWatch();renderGenel()}
@@ -579,7 +590,7 @@ function refreshLedger(){
   const tot=sum(list.map(e=>e.amount));
   el.innerHTML=`<div class="grid2" style="grid-template-columns:1fr minmax(280px,400px)">
   <div class="card"><h2>${monthName(m)} kayıtları</h2><div class="scroll"><table><thead><tr><th class="l">Tarih</th>${type==='lab'?'<th class="l">Teknisyen</th><th class="l">Doktor</th>':'<th class="l">Kime</th>'}<th>Tutar</th><th class="l">Açıklama</th><th class="l">Giren</th><th></th></tr></thead><tbody>
-  ${list.map(e=>`<tr class="${ed&&ed.id===e.id?'sel':''}"><td class="l">${trDate(e.date)}</td>${type==='lab'?`<td class="l">${esc(techName(e.techId))}</td><td class="l">${esc(e.docId?docName(e.docId):'Klinik')}</td>`:`<td class="l">${esc(whoLabel(e))}</td>`}<td>${fmt(e.amount)}</td><td class="l note">${esc(e.note||'')}</td><td class="l small muted">${esc(e.bn||'')}</td><td><button class="b s" data-act="ledEdit" data-id="${e.id}">Düzenle</button> <button class="b s d" data-act="ledDel" data-id="${e.id}">Sil</button></td></tr>`).join('')||`<tr><td class="l muted" colspan="7">Bu ay kayıt yok.</td></tr>`}
+  ${list.map(e=>`<tr class="${ed&&ed.id===e.id?'sel':''}"><td class="l">${trDate(e.date)}</td>${type==='lab'?`<td class="l">${esc(techName(e.techId))}</td><td class="l">${e.docId?docLink(e.docId):'Klinik'}</td>`:`<td class="l">${e.docId?docLink(e.docId):esc(whoLabel(e))}</td>`}<td>${fmt(e.amount)}</td><td class="l note">${esc(e.note||'')}</td><td class="l small muted">${esc(e.bn||'')}</td><td><button class="b s" data-act="ledEdit" data-id="${e.id}">Düzenle</button> <button class="b s d" data-act="ledDel" data-id="${e.id}">Sil</button></td></tr>`).join('')||`<tr><td class="l muted" colspan="7">Bu ay kayıt yok.</td></tr>`}
   ${list.length?`<tr class="tot"><td class="l">TOPLAM</td>${type==='lab'?'<td></td><td></td>':'<td></td>'}<td>${fmt(tot)}</td><td></td><td></td><td></td></tr>`:''}</tbody></table></div></div>
   <div class="card"><h2>${type==='lab'?'Teknisyen bazında':'Kişi / başlık bazında'}</h2><table><tbody>${Object.keys(groups).sort(trSort).map(k=>`<tr><td class="l">${esc(k)}</td><td>${fmt(groups[k])}</td></tr>`).join('')||'<tr><td class="l muted">Kayıt yok</td></tr>'}
   ${list.length?`<tr class="tot"><td class="l">Toplam</td><td>${fmt(tot)}</td></tr>`:''}</tbody></table>${extra}</div></div>`}
@@ -606,21 +617,21 @@ function renderAylik(){
   const rows=docs.map(d=>{const c=calcDoc(m,d),r=mget(m,d.id);
     const inp=(f,val,ph,on=true)=>on?`<td class="in"><input inputmode="decimal" data-mon="${d.id}" data-field="${f}" value="${val!=null&&val!==''&&+val!==0?fmt(val):''}" placeholder="${ph}" ${f==='diger'&&r.digerNote?`title="${esc(r.digerNote)}" style="background:#fff8e6"`:''}></td>`:'<td class="muted">—</td>';
     const cell=(f,cls='')=>`<td id="c-${d.id}-${f}" class="${cls}">${fmtc(c[f])}</td>`;
-    return`<tr><td class="l"><b>${esc(d.name)}</b>${d.active===false?' <span class="muted small">(ayrıldı)</span>':''}</td>${cell('genel')}${cell('iade')}${cell('s1')}${cell('tek')}${cell('s2')}<td title="${r.rate!=null?'Bu ay için Excel\'den gelen oran':''}">%${fmt(c.rate)}${r.rate!=null&&+r.rate!==+d.rate?'*':''}</td>${cell('yuzde')}${cell('avans')}${cell('s3')}${cell('kk')}
+    return`<tr><td class="l"><b>${docLink(d.id,d.name)}</b>${d.active===false?' <span class="muted small">(ayrıldı)</span>':''}</td>${cell('genel')}${cell('iade')}${cell('s1')}${cell('tek')}${cell('s2')}<td title="${r.rate!=null?'Bu ay için Excel\'den gelen oran':''}">%${fmt(c.rate)}${r.rate!=null&&+r.rate!==+d.rate?'*':''}</td>${cell('yuzde')}${cell('avans')}${cell('s3')}${cell('kk')}
     ${d.fatura?inp('fatura',r.fatura,c.fatGun?fmt(c.fatGun)+' + ':'0'):`<td id="c-${d.id}-fatura" title="Fatura sayfasından">${c.fatura?fmt(c.fatura):'<span class="muted">—</span>'}</td>`}${cell('kkNet')}<td id="c-${d.id}-kkKes" title="Oran: %${fmt(c.kkRate)}">${d.kkOn?fmtc(c.kkKes):'<span class="muted">yok</span>'}</td>${cell('s4')}
     ${inp('banka',r.banka,fmt(+d.banka||0))}${cell('s5')}${inp('sigorta',r.sigorta,fmt(+d.sigorta||0))}${cell('s6')}
     ${inp('implant',r.implant,'0',!!d.implant||r.unit!=null)}${cell('impTutar')}${inp('diger',r.diger,'0')}${cell('net','netc')}</tr>`}).join('');
   main.innerHTML=`<div class="printhead"><h2>${esc(S.settings.clinicName||'')} — ${monthName(m)} Aylık Hesap</h2></div>
   <div class="card"><div class="row between"><h2 style="margin:0">Doktor ödemeleri</h2>${monthBar()}
     <div class="row noprint"><button class="b s" data-act="xlsMonth">Ayı Excel'e aktar</button><button class="b s" data-act="print">Yazdır / PDF</button><button class="b s p" data-act="mailMonth">Ay sonu raporunu e-postayla gönder</button></div></div>
-    <p class="muted small noprint">Fatura, banka, sigorta, implant adedi ve "diğer" alanlarını tabloya yazın. Banka/sigorta boş kalırsa doktorun varsayılan değeri kullanılır. "Diğer"e eksi değer de yazılabilir.</p>
+    <p class="muted small noprint">Doktorun adına tıklayınca ayrıntılı raporu açılır. Fatura, banka, sigorta, implant adedi ve "diğer" alanlarını tabloya yazın. Banka/sigorta boş kalırsa doktorun varsayılan değeri kullanılır. "Diğer"e eksi değer de yazılabilir.</p>
     <div class="scroll"><table class="sticky1"><thead><tr><th class="l">Doktor</th><th>Genel</th><th>İade</th><th>Sonuç</th><th>Teknisyen</th><th>Sonuç</th><th>Oran</th><th>Yüzde</th><th>Avans</th><th>Sonuç</th><th>KK</th><th>Fatura</th><th>KK − Fatura</th><th>KK kesinti</th><th>Sonuç</th><th>Banka</th><th>Sonuç</th><th>Sigorta</th><th>Sonuç</th><th>İmplant adet</th><th>İmplant tutar</th><th>Diğer (+/−)</th><th>NET ÖDEME</th></tr></thead>
     <tbody>${rows||'<tr><td class="l muted" colspan="23">Hakediş hesaplanan doktor yok.</td></tr>'}${docs.length?`<tr class="tot" id="aylikTot">${totRow(m,docs)}</tr>`:''}</tbody></table></div></div>
-  <div class="grid2" style="grid-template-columns:1fr 1fr"><div class="card"><h2>Teknisyen ödemeleri</h2><div id="techBox"></div></div><div class="card"><h2>Ay özeti</h2><div class="kpis" id="aySummary"></div></div></div>`;
+  <div class="grid2" style="grid-template-columns:1fr 1fr"><div class="card"><h2>Teknisyen ödemeleri</h2><div id="techBox"></div></div><div class="card"><h2>Ay özeti</h2><div class="kpis" id="aySummary"></div></div></div><div id="ayStats"></div>`;
   updateAylik(true)}
 function totRow(m,docs){const cs=docs.map(d=>calcDoc(m,d)),T=f=>sum(cs.map(c=>c[f])),c=f=>`<td>${fmtc(T(f))}</td>`;
   return`<td class="l">TOPLAM</td>${c('genel')}${c('iade')}${c('s1')}${c('tek')}${c('s2')}<td></td>${c('yuzde')}${c('avans')}${c('s3')}${c('kk')}${c('fatura')}${c('kkNet')}${c('kkKes')}${c('s4')}${c('banka')}${c('s5')}${c('sigorta')}${c('s6')}<td>${fmt(T('impAdet'))}</td>${c('impTutar')}${c('diger')}<td class="netc">${fmtc(T('net'))}</td>`}
-function updateAylik(skipCells){
+function updateAylik(skipCells){drawAyStats();
   const m=U.month,docs=monthDoctors(m);
   if(!skipCells)docs.forEach(d=>{const c=calcDoc(m,d);CF.forEach(k=>{const el=$(`c-${d.id}-${k}`);if(el)el.innerHTML=(k==='kkKes'&&!d.kkOn)?'<span class="muted">yok</span>':fmtc(c[k])});
     document.querySelectorAll(`[data-mon="${d.id}"]`).forEach(i=>{if(i===document.activeElement)return;const v=mget(m,d.id)[i.dataset.field];i.value=v!=null&&+v!==0?fmt(v):''})});
@@ -855,7 +866,7 @@ function ayRows(m){const docs=monthDoctors(m),cs=docs.map(d=>calcDoc(m,d));const
 function shAylik(m){const rows=[[{v:(S.settings.clinicName||'')+' — '+monthName(m)+' Doktor Ödemeleri',b:1}],[],H(AY_H),...ayRows(m)];const tc=calcTechs(m);
   rows.push([],[{v:'Teknisyen ödemeleri',b:1}],H(['Teknisyen','İş sayısı','Toplam iş','Avans','Ödenecek','Doktorlara dağılım']));tc.forEach(x=>rows.push([x.t.name,x.count,x.total,x.avans,{v:x.net,b:1},Object.keys(x.byDoc).map(k=>k+': '+fmt(x.byDoc[k])).join(' | ')]));return{name:'Aylık Hesap',rows}}
 function shVergi(m){const vl=monthVergiList(m);const rows=[[{v:(S.settings.clinicName||'')+' — '+monthName(m)+' Vergiler',b:1}],[],H(['Tarih','Açıklama','Tutar'])];vl.forEach(v=>rows.push([trDate(v.date),v.d,v.a]));rows.push(B(['TOPLAM','',sum(vl.map(v=>v.a))]));return{name:'Vergiler',rows}}
-function monthWorkbook(m){return buildXlsx([shAylik(m),shGenel(m),shVergi(m),shKategori(m),shKasa(m),shLab(m),shStok(m),shSteril(m),shHasta(m),shLedger('kk',m),shLedger('fatura',m),shLedger('avans',m),shLedger('iade',m),shLedger('lab',m)])}
+function monthWorkbook(m){return buildXlsx([shAylik(m),shGenel(m),shVergi(m),shKategori(m),shKasa(m),shLab(m),shStok(m),shSteril(m),shHasta(m),shIstatistik(m),shLedger('kk',m),shLedger('fatura',m),shLedger('avans',m),shLedger('iade',m),shLedger('lab',m)])}
 async function withMonths(fn){const all=await store.allMonths();const keep=S.months;S.months=Object.assign({},all,keep);try{return fn(Object.keys(all).sort())}finally{S.months=keep}}
 async function allWorkbook(){return withMonths(ms=>{const g=[H(['Tarih','Doktor / Kalem','Tür','Tutar','Not','Giren'])];
   ms.forEach(m=>monthDays(m).forEach(k=>{const x=getDay(k);Object.keys(x.e).forEach(id=>{if(+x.e[id])g.push([trDate(k),docName(id),'Kazanç',x.e[id],'',''])});if(x.h)g.push([trDate(k),'Günün toplam harcaması','Harcama (toplam)',x.h,'',''] );if(x.vg)g.push([trDate(k),'Harcamanın içindeki vergi','Vergi',x.vg,'','']);expList(x).forEach(e=>g.push([trDate(k),e.d||'—',x.h?'Harcama dökümü (toplamın içinde)':'Harcama',e.a,'',e.bn||'']));if(x.kk)g.push([trDate(k),'Günlük KK toplamı','Kredi kartı',x.kk,'','']);if(x.n)g.push([trDate(k),'','Not','',x.n,''])}));
@@ -1075,7 +1086,7 @@ function svgBars(rows,{h=200,series,neg}={}){// rows:[{label, vals:[...]}]
     g+=`<text x="${cx}" y="${h-pb+16}" text-anchor="middle" font-size="12" fill="var(--muted)">${esc(r.label)}</text>`});
   return`<svg viewBox="0 0 ${W} ${h}" class="chart" role="img">${g}</svg>`}
 function hBars(list,col){const mx=Math.max(1,...list.map(r=>r.v));
-  return`<div class="hbars">${list.map(r=>`<div class="hb" title="${esc(r.k)}: ${fmt(r.v)} ₺"><div class="hbk">${esc(r.k)}</div><div class="hbt"><div style="width:${Math.max(1,r.v/mx*100)}%;background:${col}"></div></div><div class="hbv">${fmt(r.v)}</div></div>`).join('')}</div>`}
+  return`<div class="hbars">${list.map(r=>`<div class="hb" title="${esc(r.k)}: ${fmt(r.v)} ₺"><div class="hbk">${r.id?docLink(r.id,r.k):esc(r.k)}</div><div class="hbt"><div style="width:${Math.max(1,r.v/mx*100)}%;background:${col}"></div></div><div class="hbv">${fmt(r.v)}</div></div>`).join('')}</div>`}
 const short=m=>{const t=TMONTHS[+m.slice(5)-1].slice(0,3);return t.charAt(0).toLocaleUpperCase('tr')+t.slice(1)};
 function renderKokpit(){U.kp=U.kp||'ay';
   main.innerHTML=`<div class="card"><div class="row between"><h2 style="margin:0">Dönem</h2><div class="row">${monthBar()}<div class="seg"><button class="b s ${U.kp==='ay'?'p':''}" data-act="kpMode" data-v="ay">Ay</button><button class="b s ${U.kp==='yil'?'p':''}" data-act="kpMode" data-v="yil">Yıl (${U.month.slice(0,4)})</button></div></div></div>
@@ -1087,7 +1098,7 @@ function drawKokpit(){const el=$('kpBody');if(!el||U.tab!=='kokpit')return;
     const tiles=[['Ciro',r.ciro],['İadeler',r.iade],['Günlük harcamalar',r.harcama],['  içindeki vergi',r.vergi],['Kasadan ödenen giderler',r.kasaGider],['POS komisyonu',r.posKom],['Hekim payları',r.hekim],['Teknisyen ödemeleri',r.tekn],['Toplam gider',r.gider]];
     const end=U.month;const trend=Array.from({length:12},(_,i)=>shiftMonth(end,i-11)).map(m=>{const x=kpiCalc([m]);return{m,ciro:x.ciro,gider:x.gider,kar:x.kar}});
     const cats=Object.entries(r.cats).map(([k,v])=>({k,v})).filter(x=>x.v>0).sort((a,b)=>b.v-a.v);
-    const docs=Object.entries(r.docs).map(([id,v])=>({k:docName(id),v})).sort((a,b)=>b.v-a.v);
+    const docs=Object.entries(r.docs).map(([id,v])=>({id,k:docName(id),v})).sort((a,b)=>b.v-a.v);
     const ks=kasaList(),B=kasaBalances(Object.keys(S.months).sort(),todayStr());
     el.innerHTML=`<div class="hero"><div class="k">${per} · tahmini net klinik kârı</div><div class="v ${r.kar<0?'neg':''}">${fmtc(r.kar)}</div><div class="muted small">Ciro − iadeler − günlük harcamalar − kasadan ödenen giderler − POS komisyonu − hekim payları (yüzde − KK kesintisi + implant + diğer) − teknisyen işleri</div></div>
       <div class="kpis">${tiles.map(([k,v])=>`<div class="kpi"><div class="k">${k.trim()===k?k:'<span style="padding-left:8px">↳ '+k.trim()+'</span>'}</div><div class="v">${fmtc(v)}</div></div>`).join('')}</div>
@@ -1202,7 +1213,7 @@ function renderLabTakip(){const techs=S.technicians.filter(t=>t.active!==false),
   <div class="card"><div class="row between" style="margin-bottom:10px"><h2 style="margin:0">Aylık döküm ve ekstre</h2>${monthBar()}</div><div id="ljMonth"></div></div>`;
   refreshLab();loadAll().then(()=>refreshLab()).catch(()=>{})}
 function ljRow(j,full){const late=ljLate(j),st=j.status||'gonderildi';
-  return`<tr class="${LJ_OPEN(st)&&late>0?'late':''}"><td class="l">${trDate(j.sent)}</td><td class="l">${esc(techName(j.techId))}</td><td class="l">${j.docId?esc(docName(j.docId)):''}</td><td class="l">${esc(j.hasta||'')}</td><td class="l">${esc(j.is||'')}</td>
+  return`<tr class="${LJ_OPEN(st)&&late>0?'late':''}"><td class="l">${trDate(j.sent)}</td><td class="l">${esc(techName(j.techId))}</td><td class="l">${j.docId?docLink(j.docId):''}</td><td class="l">${esc(j.hasta||'')}</td><td class="l">${esc(j.is||'')}</td>
    <td class="l">${j.due?trDate(j.due):''}${late>0?` <span class="neg small">${LJ_OPEN(st)?late+' gün gecikti':late+' gün geç geldi'}</span>`:''}</td>
    <td class="l"><select data-lj="${j.id}" data-ljm="${j.m}" data-lf="status">${Object.entries(LJ_ST).map(([k,v])=>`<option value="${k}" ${st===k?'selected':''}>${v}</option>`).join('')}</select>${j.got?`<div class="small muted">${trDate(j.got)}</div>`:''}</td>
    <td class="in"><input data-lj="${j.id}" data-ljm="${j.m}" data-lf="fee" value="${j.fee?fmt(j.fee):''}" placeholder="0" style="width:90px"></td>
@@ -1494,7 +1505,7 @@ function refreshHasta(){const el=$('hsList');if(!el)return;const L=hpAll(),s=hpS
   const q=HT.q.toLocaleLowerCase('tr');let R=L.filter(h=>!q||[h.name,h.dosya,h.tel].join(' ').toLocaleLowerCase('tr').includes(q));
   R=R.filter(h=>HT.f==='hepsi'||(HT.f==='acik'&&!h.closed)||(HT.f==='kapali'&&h.closed)||(HT.f==='gec'&&h.lateAmt>0)).sort((a,b)=>(b.lateDays-a.lateDays)||((a.next||{}).due||'9').localeCompare((b.next||{}).due||'9'));
   el.innerHTML=`<table><thead><tr><th class="l">Hasta</th><th class="l">Hekim</th><th>Toplam</th><th>Ödenen</th><th>Kalan</th><th class="l">Sıradaki taksit</th><th class="l">Sorumlu</th><th></th></tr></thead><tbody>
-   ${R.map(h=>`<tr class="${h.lateAmt>0?'late':''}"><td class="l"><b>${esc(h.name)}</b>${h.dosya?` <span class="muted small">#${esc(h.dosya)}</span>`:''}</td><td class="l">${h.docId?esc(docName(h.docId)):''}</td><td>${fmt(h.toplam)}</td><td>${fmt(h.paid)}</td><td><b>${fmt(h.kalan)}</b></td>
+   ${R.map(h=>`<tr class="${h.lateAmt>0?'late':''}"><td class="l"><b>${esc(h.name)}</b>${h.dosya?` <span class="muted small">#${esc(h.dosya)}</span>`:''}</td><td class="l">${h.docId?docLink(h.docId):''}</td><td>${fmt(h.toplam)}</td><td>${fmt(h.paid)}</td><td><b>${fmt(h.kalan)}</b></td>
     <td class="l">${h.closed?'<span class="ok-t small">kapandı</span>':h.next?`${trDate(h.next.due)} · ${fmt(h.next.amount-h.next.paid)} ₺${h.lateDays?` <span class="neg small">${h.lateDays} gün gecikti</span>`:''}`:'<span class="muted small">taksit yok</span>'}</td>
     <td class="l small">${h.sor?esc(perName(h.sor)):''}</td><td class="l"><button class="b s ${h.closed?'':'p'}" data-act="hsOpen" data-id="${h.id}">${h.closed?'Aç':'Tahsilat / detay'}</button></td></tr>`).join('')||`<tr><td class="l muted" colspan="8">${L.length?'Bu filtreye uyan hasta yok.':'Henüz ödeme planı yok. Aşağıdan taksitli ya da borçlu hastaları ekleyin.'}</td></tr>`}</tbody></table>`;
   if(HT.open)hsDetail(L.find(h=>h.id===HT.open))}
@@ -1533,6 +1544,84 @@ function overdueList(){return withAll(()=>hpAll().filter(h=>h.lateAmt>0).sort((a
 function shHasta(m){const L=withAll(()=>hpAll());const rows=[[{v:(S.settings.clinicName||'')+' — Hasta alacakları ('+trDate(todayStr())+')',b:1}],[],H(['Hasta','Dosya no','Telefon','Hekim','Toplam','Ödenen','Kalan','Geciken tutar','En uzun gecikme (gün)','Sıradaki vade','Sorumlu'])];
   L.filter(h=>!h.closed).sort((a,b)=>b.lateDays-a.lateDays).forEach(h=>rows.push([h.name,h.dosya||'',h.tel||'',h.docId?docName(h.docId):'',+h.toplam||0,h.paid,h.kalan,h.lateAmt||'',h.lateDays||'',h.next?trDate(h.next.due):'',h.sor?perName(h.sor):'']));
   rows.push([],[{v:monthName(m)+' tahsilatları',b:1}],H(['Tarih','Hasta','Tutar','Şekil','Not','Alan']));L.flatMap(h=>h.pays.filter(p=>ym(p.date)===m).map(p=>[trDate(p.date),h.name,+p.amount||0,PAY_M[p.method]||'',p.note||'',p.bn||''])).sort().forEach(r=>rows.push(r));return{name:'Hasta Alacakları',rows}}
+
+/* ================= DOKTOR RAPORU (her sayfadan açılır) ================= */
+// Yöneticide doktor adları tıklanabilir; tıklanınca o doktorun aylık raporu açılır.
+const docLink=(id,label)=>id&&isAdmin()&&docById(id)?`<a href="#" class="docl" data-doc="${id}" title="Doktor raporunu aç">${esc(label!=null?label:docName(id))}</a>`:esc(label!=null?label:(id?docName(id):''));
+const DR={id:null,m:null};
+document.addEventListener('click',e=>{const a=e.target.closest('.docl');if(!a)return;e.preventDefault();e.stopPropagation();openDocRep(a.dataset.doc,U.month)},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&DR.id)closeDocRep()});
+function openDocRep(id,m){DR.id=id;DR.m=m||U.month;let o=$('drep');if(!o){o=document.createElement('div');o.id='drep';o.className='drep';o.addEventListener('click',e=>{if(e.target===o){closeDocRep();return}const a=e.target.closest('[data-act]');if(a&&ACT[a.dataset.act]){e.preventDefault();ACT[a.dataset.act](a,e)}});document.body.appendChild(o)}
+  document.body.classList.add('drep-open');o.hidden=false;o.innerHTML=`<div class="drep-box"><div class="muted">Hazırlanıyor…</div></div>`;
+  const draw=()=>{if(DR.id===id)drawDocRep()};draw();loadAll().then(draw).catch(()=>{})}
+function closeDocRep(){DR.id=null;const o=$('drep');if(o){o.hidden=true;o.innerHTML=''}document.body.classList.remove('drep-open')}
+ACT.drClose=closeDocRep;ACT.drPrev=()=>{DR.m=shiftMonth(DR.m,-1);drawDocRep()};ACT.drNext=()=>{DR.m=shiftMonth(DR.m,1);drawDocRep()};
+ACT.drPrint=()=>window.print();
+ACT.drXls=()=>{const d=docById(DR.id);download(`${(d?d.name:'doktor').replace(/[^\wçğıöşüÇĞİÖŞÜ]+/g,'-')}_${DR.m}.xlsx`,buildXlsx([withAll(()=>docRepSheet(DR.id,DR.m))]),XMIME)};
+function docRepData(id,m){const d=docById(id);const c=calcDoc(m,d),r=mget(m,id);
+  const days=monthDays(m).map(k=>({k,v:+getDay(k).e[id]||0})).filter(x=>x.v);
+  const led=t=>entries(t,m).filter(e=>e.docId===id).sort((a,b)=>a.date.localeCompare(b.date));
+  const L={kk:led('kk'),fatura:led('fatura'),avans:led('avans'),iade:led('iade'),lab:led('lab')};
+  const hist=Array.from({length:6},(_,i)=>shiftMonth(m,i-5)).map(mm=>{const x=calcDoc(mm,d);return{m:mm,genel:x.genel,yuzde:x.yuzde,net:x.net}});
+  const lj=(typeof ljAll==='function'?ljAll():[]).filter(j=>j.docId===id&&ym(j.sent)===m);
+  const hp=(typeof hpAll==='function'?hpAll():[]).filter(h=>h.docId===id&&!h.closed);
+  return{d,c,r,days,L,hist,lj,hp}}
+function drawDocRep(){const o=$('drep');if(!o||!DR.id)return;const id=DR.id,m=DR.m;
+  withAll(()=>{const{d,c,r,days,L,hist,lj,hp}=docRepData(id,m);if(!d){closeDocRep();return}
+    const row=(l,v,cls='',note='')=>`<tr class="${cls}"><td class="l">${l}${note?` <span class="muted small">${note}</span>`:''}</td><td>${typeof v==='number'?fmtc(v):v}</td></tr>`;
+    const steps=[row('Genel kazanç',c.genel,'b'),c.iade?row('− İade',-c.iade):'',c.tek?row('− Teknisyen işleri',-c.tek):'',(c.iade||c.tek)?row('= Hesaba esas tutar',c.s2,'sub'):'',
+      row(`× %${fmt(c.rate)} pay`,c.yuzde,'sub'),c.avans?row('− Avans',-c.avans):'',
+      (c.kk||c.fatura)?row('Kredi kartı',`<span class="muted">${fmt(c.kk)}${c.fatura?` − fatura ${fmt(c.fatura)} = ${fmt(c.kkNet)}`:''}</span>`):'',
+      c.kkKes?row(`− KK kesintisi (%${fmt(c.kkRate)})`,-c.kkKes):'',c.banka?row('− Banka',-c.banka):'',c.sigorta?row('− Sigorta',-c.sigorta):'',
+      c.impTutar?row(`+ İmplant (${fmt(c.impAdet)} adet)`,c.impTutar):'',c.diger?row('+ Diğer',c.diger,'',r.digerNote?esc(r.digerNote):''):'',row('NET ÖDEME',c.net,'tot')].join('');
+    const tbl=(title,list,cols)=>list.length?`<div class="drs"><h3>${title} <span class="muted small">${list.length} kayıt · ${fmt(sum(list.map(e=>+e.amount||0)))} ₺</span></h3><table><thead><tr><th class="l">Tarih</th>${cols?'<th class="l">Teknisyen</th>':''}<th>Tutar</th><th class="l">Açıklama</th></tr></thead><tbody>${list.map(e=>`<tr><td class="l">${trDate(e.date)}</td>${cols?`<td class="l">${esc(techName(e.techId))}</td>`:''}<td>${fmt(e.amount)}</td><td class="l small">${esc(e.note||'')}</td></tr>`).join('')}</tbody></table></div>`:'';
+    const gun=days.length,ort=gun?c.genel/gun:0,mx=Math.max(1,...hist.map(h=>h.genel));
+    o.innerHTML=`<div class="drep-box" role="dialog" aria-label="${esc(d.name)} raporu">
+      <div class="drep-head"><div><div class="muted small">Doktor raporu</div><h2>${esc(d.name)}</h2></div>
+        <div class="row noprint"><div class="mbar"><button class="b s" data-act="drPrev" aria-label="Önceki ay">‹</button><b>${monthName(m)}</b><button class="b s" data-act="drNext" aria-label="Sonraki ay">›</button></div>
+        <button class="b s" data-act="drXls">Excel</button><button class="b s" data-act="drPrint">Yazdır / PDF</button><button class="b s" data-act="drClose" aria-label="Kapat">Kapat</button></div></div>
+      <div class="printonly"><b>${esc(S.settings.clinicName||'')}</b> · ${monthName(m)}</div>
+      <div class="kpis"><div class="kpi"><div class="k">Genel kazanç</div><div class="v">${fmtc(c.genel)}</div><div class="small muted">${gun} gün · günlük ort. ${fmt(Math.round(ort))}</div></div>
+        <div class="kpi"><div class="k">%${fmt(c.rate)} pay</div><div class="v">${fmtc(c.yuzde)}</div></div><div class="kpi"><div class="k">Geldiği gün</div><div class="v">${gun}</div><div class="small muted">${(()=>{const w=Array(7).fill(0);days.forEach(x=>w[wdi(x.k)]++);return w.map((v,i)=>v?WD[i]+' '+v:'').filter(Boolean).join(' · ')})()}</div></div><div class="kpi"><div class="k">Avans</div><div class="v">${fmtc(c.avans)}</div></div>
+        <div class="kpi kpi-net"><div class="k">Net ödeme</div><div class="v">${fmtc(c.net)}</div></div></div>
+      <div class="g2e"><div><h3>Hesap dökümü</h3><table class="drcalc"><tbody>${steps}</tbody></table></div>
+        <div><h3>Son 6 ay</h3><table><thead><tr><th class="l">Ay</th><th class="l" style="width:40%">Genel</th><th>Net ödeme</th></tr></thead><tbody>${hist.map(h=>`<tr class="${h.m===m?'sel':''}"><td class="l">${monthName(h.m)}</td><td class="l"><div class="mini"><i style="width:${h.genel/mx*100}%"></i><span>${fmt(h.genel)}</span></div></td><td>${h.genel||h.net?fmtc(h.net):''}</td></tr>`).join('')}</tbody></table></div></div>
+      <div class="g2e"><div class="drs"><h3>Günlük kazançlar</h3>${gun?`<table><thead><tr><th class="l">Tarih</th><th>Kazanç</th></tr></thead><tbody>${days.map(x=>`<tr><td class="l">${trDate(x.k)}</td><td>${fmt(x.v)}</td></tr>`).join('')}<tr class="tot"><td class="l">Toplam</td><td>${fmt(c.genel)}</td></tr></tbody></table>`:'<div class="muted small">Bu ay kazanç kaydı yok.</div>'}</div>
+        <div>${tbl('Kredi kartı',L.kk)}${tbl('Fatura',L.fatura)}${tbl('Avans',L.avans)}${tbl('İade',L.iade)}${tbl('Teknisyen işleri',L.lab,1)}
+          ${lj.length?`<div class="drs"><h3>Laboratuvara giden işler <span class="muted small">${lj.length} iş</span></h3><table><tbody>${lj.map(j=>`<tr><td class="l">${trDate(j.sent)}</td><td class="l">${esc(techName(j.techId))}</td><td class="l small">${esc([j.hasta,j.is].filter(Boolean).join(' · '))}</td><td class="l small">${LJ_ST[j.status||'gonderildi']}</td></tr>`).join('')}</tbody></table></div>`:''}
+          ${hp.length?`<div class="drs"><h3>Hastalarının açık borçları <span class="muted small">${hp.length} hasta · ${fmt(sum(hp.map(h=>h.kalan)))} ₺</span></h3><table><tbody>${hp.map(h=>`<tr class="${h.lateAmt?'late':''}"><td class="l">${esc(h.name)}</td><td>${fmt(h.kalan)}</td><td class="l small">${h.lateDays?`<span class="neg">${h.lateDays} gün gecikti</span>`:h.next?trDate(h.next.due):''}</td></tr>`).join('')}</tbody></table></div>`:''}
+          ${!L.kk.length&&!L.fatura.length&&!L.avans.length&&!L.iade.length&&!L.lab.length&&!lj.length&&!hp.length?'<div class="muted small">Bu ay kredi kartı, fatura, avans, iade ya da teknisyen kaydı yok.</div>':''}</div></div></div>`})}
+function docRepSheet(id,m){const{d,c,days,L}=docRepData(id,m);const rows=[[{v:`${S.settings.clinicName||''} — ${d.name} — ${monthName(m)} doktor raporu`,b:1}],[],H(['Hesap','Tutar']),
+  ['Genel kazanç',c.genel],['İade',-c.iade],['Teknisyen işleri',-c.tek],['Hesaba esas tutar',c.s2],[`Pay (%${fmt(c.rate)})`,c.yuzde],['Avans',-c.avans],['Kredi kartı',c.kk],['Fatura',c.fatura],['KK − fatura',c.kkNet],[`KK kesintisi (%${fmt(c.kkRate)})`,-c.kkKes],['Banka',-c.banka],['Sigorta',-c.sigorta],[`İmplant (${c.impAdet} adet)`,c.impTutar],['Diğer',c.diger],B(['NET ÖDEME',c.net]),[],H(['Tarih','Günlük kazanç'])];
+  days.forEach(x=>rows.push([trDate(x.k),x.v]));rows.push(B(['Toplam',c.genel]));
+  [['Kredi kartı','kk'],['Fatura','fatura'],['Avans','avans'],['İade','iade'],['Teknisyen işleri','lab']].forEach(([t,k])=>{if(!L[k].length)return;rows.push([],[{v:t,b:1}],H(['Tarih','Tutar','Açıklama']));L[k].forEach(e=>rows.push([trDate(e.date),+e.amount||0,(k==='lab'?techName(e.techId)+' · ':'')+(e.note||'')]))});
+  return{name:'Doktor Raporu',rows}}
+/* ================= AYLIK İSTATİSTİKLER ================= */
+const WD=['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'];const wdi=k=>(new Date(k+'T12:00:00').getDay()+6)%7;
+function docStats(m){const docs=monthDoctors(m),days=monthDays(m),pm=shiftMonth(m,-1);const tot=sum(days.map(k=>dayCalc(k).toplam));
+  return docs.map(d=>{const c=calcDoc(m,d),ws=days.map(k=>({k,v:+getDay(k).e[d.id]||0})).filter(x=>x.v);const n=ws.length,best=ws.reduce((a,x)=>x.v>(a?a.v:0)?x:a,null);
+    const wk=Array(7).fill(0);ws.forEach(x=>wk[wdi(x.k)]++);const prev=docGenel(pm,d.id);
+    return{d,c,n,avg:n?c.genel/n:0,best,share:tot?c.genel/tot*100:0,kkPct:c.genel?c.kk/c.genel*100:0,netDay:n?c.net/n:0,chg:prev?(c.genel-prev)/prev*100:null,wk}}).filter(s=>s.n||s.c.genel||s.c.avans||s.c.kk).sort((a,b)=>b.c.genel-a.c.genel)}
+function clinicStats(m){const days=monthDays(m).map(k=>({k,c:dayCalc(k)})).filter(x=>x.c.toplam);const n=days.length,tot=sum(days.map(x=>x.c.toplam));const best=days.reduce((a,x)=>x.c.toplam>(a?a.c.toplam:0)?x:a,null);
+  const wk=Array.from({length:7},()=>({n:0,t:0}));days.forEach(x=>{const w=wk[wdi(x.k)];w.n++;w.t+=x.c.toplam});
+  const docDays=days.map(x=>Object.values(getDay(x.k).e).filter(v=>+v).length);return{n,tot,avg:n?tot/n:0,best,wk,docPerDay:n?sum(docDays)/n:0}}
+function drawAyStats(){const el=$('ayStats');if(!el)return;const m=U.month;
+  const go=()=>withAll(()=>{const L=docStats(m),C=clinicStats(m);if(!L.length){el.innerHTML='';return}
+    const pc=v=>v==null?'<span class="muted">—</span>':`<span class="${v<0?'neg':'ok-t'}">${v>0?'+':''}${fmt(Math.round(v))}%</span>`;
+    const mxw=Math.max(1,...C.wk.map(w=>w.n?w.t/w.n:0));
+    el.innerHTML=`<div class="card"><h2>İstatistikler</h2>
+     <div class="kpis"><div class="kpi"><div class="k">Açık gün</div><div class="v">${C.n}</div></div><div class="kpi"><div class="k">Günlük ortalama ciro</div><div class="v">${fmtc(Math.round(C.avg))}</div></div>
+      <div class="kpi"><div class="k">En yoğun gün</div><div class="v">${C.best?fmtc(C.best.c.toplam):'—'}</div><div class="small muted">${C.best?trDate(C.best.k)+' · '+WD[wdi(C.best.k)]:''}</div></div>
+      <div class="kpi"><div class="k">Günde ortalama çalışan hekim</div><div class="v">${fmt(Math.round(C.docPerDay*10)/10)}</div></div></div>
+     <h3>Doktor bazında</h3><div class="scroll"><table class="sticky1"><thead><tr><th class="l">Doktor</th><th>Geldiği gün</th><th>Genel</th><th>Günlük ort.</th><th class="l">En yüksek gün</th><th>Ciro payı</th><th>KK oranı</th><th>İade</th><th>Avans</th><th>Net ödeme</th><th>Net / gün</th><th>Geçen aya göre</th></tr></thead><tbody>
+      ${L.map(s=>`<tr><td class="l"><b>${docLink(s.d.id,s.d.name)}</b></td><td><b>${s.n}</b></td><td>${fmt(s.c.genel)}</td><td>${fmt(Math.round(s.avg))}</td><td class="l small">${s.best?`${fmt(s.best.v)} · ${trDate(s.best.k)}`:''}</td><td>%${fmt(Math.round(s.share*10)/10)}</td><td>%${fmt(Math.round(s.kkPct))}</td><td>${s.c.iade?fmt(s.c.iade):''}</td><td>${s.c.avans?fmt(s.c.avans):''}</td><td><b>${fmtc(s.c.net)}</b></td><td>${s.n?fmt(Math.round(s.netDay)):''}</td><td>${pc(s.chg)}</td></tr>`).join('')}</tbody></table></div>
+     <div class="g2e"><div><h3>Hangi doktor haftanın hangi günü geldi</h3><div class="scroll"><table class="sticky1"><thead><tr><th class="l">Doktor</th>${WD.map(w=>`<th>${w}</th>`).join('')}</tr></thead><tbody>
+      ${L.filter(s=>s.n).map(s=>`<tr><td class="l">${docLink(s.d.id,s.d.name)}</td>${s.wk.map(v=>`<td class="${v?'':'muted'}">${v||'·'}</td>`).join('')}</tr>`).join('')}</tbody></table></div><div class="muted small" style="margin-top:4px">Hücredeki sayı o gün kaç kez geldiğini gösterir.</div></div>
+      <div><h3>Haftanın günlerine göre ortalama ciro</h3><div class="hbars">${C.wk.map((w,i)=>w.n?`<div class="hb" title="${WD[i]}: ${w.n} gün, ortalama ${fmt(Math.round(w.t/w.n))} ₺"><div class="hbk">${WD[i]} <span class="muted small">(${w.n} gün)</span></div><div class="hbt"><div style="width:${(w.t/w.n)/mxw*100}%;background:${C1}"></div></div><div class="hbv">${fmt(Math.round(w.t/w.n))}</div></div>`:'').join('')}</div></div></div></div>`});
+  go();if(!ALL.m)loadAll().then(go).catch(()=>{})}
+function shIstatistik(m){const L=withAll(()=>docStats(m)),C=withAll(()=>clinicStats(m));const rows=[[{v:(S.settings.clinicName||'')+' — '+monthName(m)+' İstatistikler',b:1}],[],H(['Açık gün','Toplam ciro','Günlük ortalama','En yoğun gün','En yoğun gün cirosu']),[C.n,C.tot,Math.round(C.avg),C.best?trDate(C.best.k):'',C.best?C.best.c.toplam:''],[],
+  H(['Doktor','Geldiği gün','Genel','Günlük ort.','En yüksek gün','En yüksek tutar','Ciro payı %','KK oranı %','İade','Avans','Net ödeme','Net / gün','Geçen aya göre %',...WD])];
+  L.forEach(s=>rows.push([s.d.name,s.n,s.c.genel,Math.round(s.avg),s.best?trDate(s.best.k):'',s.best?s.best.v:'',Math.round(s.share*10)/10,Math.round(s.kkPct),s.c.iade,s.c.avans,s.c.net,Math.round(s.netDay),s.chg==null?'':Math.round(s.chg),...s.wk]));return{name:'İstatistik',rows}}
 
 /* ===== PAROLALI EXCEL (Office şifreleme) ===== */
 const rdU32=(a,o)=>new DataView(a.buffer,a.byteOffset,a.byteLength).getUint32(o,true);

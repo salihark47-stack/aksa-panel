@@ -129,6 +129,7 @@ table.heat td{text-align:center;font-size:12px;min-width:52px;border-bottom:2px 
 tr.sub td{background:#f6f9f8}
 table.ledcal td.lc{cursor:pointer;min-width:72px}table.ledcal td.lc:hover{background:var(--pri2)}table.ledcal td.lc.has{font-weight:600}table.ledcal td.lc.on{outline:2px solid var(--pri);outline-offset:-2px;background:var(--pri2)}
 table.ledcal td sup{font-size:10px;color:var(--muted);margin-left:2px}table.ledcal tr.sun td{background:#fafbfb;color:var(--muted)}table.ledcal tr.today td{background:#fff9e8}table.ledcal tr.empty td.l b{font-weight:500;color:var(--muted)}
+.ledcal .split{font-size:11px;font-weight:400;color:var(--muted);white-space:nowrap;margin-top:1px}.ledcal .split .fa{color:#b42318}
 .ledsel{border:1px solid #b9dcdc;background:#f4faf9;border-radius:12px;padding:10px 12px;margin-bottom:10px}
 th.sortable{cursor:pointer;user-select:none}th.sortable:hover{color:var(--ink)}th .sar{color:var(--pri)}
 a.docl{color:inherit;text-decoration:underline;text-decoration-color:#9cc9c7;text-underline-offset:3px;cursor:pointer}a.docl:hover{color:var(--pri);text-decoration-color:var(--pri)}
@@ -1734,20 +1735,21 @@ function ledgerCal(type,m,list,ed,extra){
   cols.sort((a,b)=>ord(a)-ord(b)||trSort(a,b));
   const days=daysOfMonth(m),t=todayStr(),C={},colT={};let tot=0;
   list.forEach(e=>{const k=ledKey(type,e),c=(C[e.date]=C[e.date]||{});(c[k]=c[k]||[]).push(e);colT[k]=(colT[k]||0)+(+e.amount||0);tot+=+e.amount||0});
-  const isKK=type==='kk',FAT=isKK?entries('fatura',m):[];const sel=LV.sel&&LV.sel.type===type&&LV.sel.m===m?LV.sel:null;
+  const isKK=type==='kk',FAT=isKK?entries('fatura',m):[];const FM={},FC={};FAT.forEach(e=>{const k=e.docId?'d:'+e.docId:e.techId?'t:'+e.techId:'x:'+(e.title||'');const c=(FM[e.date]=FM[e.date]||{});c[k]=(c[k]||0)+(+e.amount||0);FC[k]=(FC[k]||0)+(+e.amount||0)});
+  const split=(v,f)=>f?`<div class="split">KK ${fmt(v-f)} · <span class="fa">F ${fmt(f)}</span></div>`:'';const sel=LV.sel&&LV.sel.type===type&&LV.sel.m===m?LV.sel:null;
   const rows=days.map(k=>{const c=C[k]||{},dt=sum(Object.values(c).flat().map(e=>+e.amount||0)),sun=!isWork(k),gk=isKK?getDay(k).kk:0;
     const sf=isKK?sum(FAT.filter(e=>e.date===k).map(e=>+e.amount||0)):0;let diff=isKK&&(dt||gk)?dt-gk:0;if(isKK&&Math.abs(diff)>=1&&sf&&Math.abs(dt-sf-gk)<1)diff=0;
     return`<tr class="${k===t?'today':''} ${sun?'sun':''} ${dt?'':'empty'}"><td class="l"><b>${k.slice(8)}</b> <span class="muted small">${WD[wdi(k)]}</span></td>
      ${cols.map(col=>{const es=c[col]||[],v=sum(es.map(e=>+e.amount||0)),on=sel&&sel.d===k&&sel.k===col;
-       return`<td class="lc ${v?'has':''} ${on?'on':''}" data-act="ledCell" data-d="${k}" data-k="${esc(col)}" title="${esc(es.map(e=>fmt(e.amount)+(e.note?' · '+e.note:'')).join('\n')||'Bu güne kayıt eklemek için tıklayın')}">${v?fmt(v):''}${es.length>1?`<sup>${es.length}</sup>`:''}</td>`}).join('')}
-     <td><b>${dt?fmt(dt):''}</b></td>${isKK?`<td class="muted">${gk?fmt(gk):''}</td><td>${(dt||gk)?(Math.abs(diff)<1?'<span class="ok-t">✓</span>':`<span class="neg">${fmtc(diff)}</span>`):''}</td>`:''}</tr>`}).join('');
+       return`<td class="lc ${v?'has':''} ${on?'on':''}" data-act="ledCell" data-d="${k}" data-k="${esc(col)}" title="${esc(es.map(e=>fmt(e.amount)+(e.note?' · '+e.note:'')).join('\n')||'Bu güne kayıt eklemek için tıklayın')}">${v?fmt(v):''}${es.length>1?`<sup>${es.length}</sup>`:''}${isKK&&v?split(v,((FM[k]||{})[col])||0):''}</td>`}).join('')}
+     <td><b>${dt?fmt(dt):''}</b>${isKK&&dt?split(dt,sf):''}</td>${isKK?`<td class="muted">${gk?fmt(gk):''}</td><td>${(dt||gk)?(Math.abs(diff)<1?'<span class="ok-t">✓</span>':`<span class="neg">${fmtc(diff)}</span>`):''}</td>`:''}</tr>`}).join('');
   let det='';if(sel){const es=((C[sel.d]||{})[sel.k])||[];det=`<div class="ledsel"><div class="row between"><b>${trDate(sel.d)} · ${ledColLabel(sel.k)}</b><button class="b s" data-act="ledSelClose">Kapat</button></div>
     ${es.length?`<table style="margin-top:6px"><tbody>${es.map(e=>`<tr class="${ed&&ed.id===e.id?'sel':''}"><td>${fmt(e.amount)}</td><td class="l note">${esc(e.note||'')}</td><td class="l small muted">${esc(e.bn||'')}</td><td class="l"><button class="b s" data-act="ledEdit" data-id="${e.id}">Düzenle</button> <button class="b s d" data-act="ledDel" data-id="${e.id}">Sil</button></td></tr>`).join('')}</tbody></table>`:'<div class="muted small" style="margin-top:4px">Bu güne bu kişi için kayıt yok. Yukarıdaki formda tarih ve kişi seçildi; tutarı yazıp kaydedin.</div>'}</div>`}
   return`<div class="card"><div class="row between" style="margin-bottom:8px"><h2 style="margin:0">${monthName(m)}</h2>${ledViewBar()}</div>
    ${det}
    ${cols.length?`<div class="scroll"><table class="sticky1 ledcal"><thead><tr><th class="l">Gün</th>${cols.map(k=>`<th>${ledColLabel(k)}</th>`).join('')}<th>Gün toplamı</th>${isKK?'<th>Genel\'deki KK</th><th>Fark</th>':''}</tr></thead><tbody>${rows}
-    <tr class="tot"><td class="l">TOPLAM</td>${cols.map(k=>`<td>${fmt(colT[k])}</td>`).join('')}<td>${fmt(tot)}</td>${isKK?`<td>${fmt(sum(days.map(k=>getDay(k).kk)))}</td><td></td>`:''}</tr></tbody></table></div>
-    <div class="muted small" style="margin-top:6px">Bir hücreye tıklayınca o günün kayıtları açılır ve formda tarih ile kişi seçilir. Birden fazla kayıt olan hücrelerde küçük sayı kayıt adedini gösterir.${isKK?' "Fark" sütunu bu sayfanın toplamını Genel sayfasındaki günün KK toplamıyla karşılaştırır; föydeki faturalar hesaba katılır.':''}</div>`
+    <tr class="tot"><td class="l">TOPLAM</td>${cols.map(k=>`<td>${fmt(colT[k])}${isKK?split(colT[k],FC[k]||0):''}</td>`).join('')}<td>${fmt(tot)}${isKK?split(tot,sum(Object.values(FC))):''}</td>${isKK?`<td>${fmt(sum(days.map(k=>getDay(k).kk)))}</td><td></td>`:''}</tr></tbody></table></div>
+    <div class="muted small" style="margin-top:6px">Bir hücreye tıklayınca o günün kayıtları açılır ve formda tarih ile kişi seçilir. Birden fazla kayıt olan hücrelerde küçük sayı kayıt adedini gösterir.${isKK?' Faturası olan hücrelerin altında tutarın ne kadarının kredi kartı (KK), ne kadarının fatura (F) olduğu yazar.':''}${isKK?' "Fark" sütunu bu sayfanın toplamını Genel sayfasındaki günün KK toplamıyla karşılaştırır; föydeki faturalar hesaba katılır.':''}</div>`
    :`<div class="muted">Bu ay kayıt yok. Yukarıdaki formdan ekleyebilirsiniz.</div>`}
    ${extra?`<div style="margin-top:12px">${extra}</div>`:''}</div>`}
 ACT.ledCell=a=>{const type=U.tab,d=a.dataset.d,k=a.dataset.k;LV.sel={type,m:U.month,d,k};

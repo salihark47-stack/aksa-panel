@@ -127,6 +127,9 @@ td.in input{width:110px;padding:4px 6px;text-align:right}td.in input.w{width:160
 button.attb{width:100%;text-align:left;font:inherit;cursor:pointer;color:var(--ink)}button.attb:hover{filter:brightness(.97)}.al-info{background:#f6f8f8}
 table.heat td{text-align:center;font-size:12px;min-width:52px;border-bottom:2px solid #fff}table.heat th{text-align:center}
 tr.sub td{background:#f6f9f8}
+table.ledcal td.lc{cursor:pointer;min-width:72px}table.ledcal td.lc:hover{background:var(--pri2)}table.ledcal td.lc.has{font-weight:600}table.ledcal td.lc.on{outline:2px solid var(--pri);outline-offset:-2px;background:var(--pri2)}
+table.ledcal td sup{font-size:10px;color:var(--muted);margin-left:2px}table.ledcal tr.sun td{background:#fafbfb;color:var(--muted)}table.ledcal tr.today td{background:#fff9e8}table.ledcal tr.empty td.l b{font-weight:500;color:var(--muted)}
+.ledsel{border:1px solid #b9dcdc;background:#f4faf9;border-radius:12px;padding:10px 12px;margin-bottom:10px}
 th.sortable{cursor:pointer;user-select:none}th.sortable:hover{color:var(--ink)}th .sar{color:var(--pri)}
 a.docl{color:inherit;text-decoration:underline;text-decoration-color:#9cc9c7;text-underline-offset:3px;cursor:pointer}a.docl:hover{color:var(--pri);text-decoration-color:var(--pri)}
 .drep{position:fixed;inset:0;background:rgba(10,30,34,.45);z-index:100;overflow-y:auto;padding:28px 16px}.drep[hidden]{display:none}
@@ -592,9 +595,10 @@ function refreshLedger(){
     extra=`<h3>Doktor bazında (doktordan düşülen)</h3><table><tbody>${Object.keys(bd).sort(trSort).map(k=>`<tr><td class="l">${esc(k)}</td><td>${fmt(bd[k])}</td></tr>`).join('')||'<tr><td class="l muted">Kayıt yok</td></tr>'}</tbody></table>`}
   if(type==='kk'){const ds=[...new Set([...list.map(e=>e.date),...monthDays(m).filter(k=>getDay(k).kk)])].sort();
     extra=`<h3>Günlük kontrol (Genel sayfası ile)</h3><table><thead><tr><th class="l">Tarih</th><th>Bu sayfa</th><th>Genel</th><th>Fark</th></tr></thead><tbody>${ds.map(k=>{const a=sum(list.filter(e=>e.date===k).map(e=>e.amount)),b=getDay(k).kk;return`<tr><td class="l">${trDate(k)}</td><td>${fmt(a)}</td><td>${fmt(b)}</td><td>${Math.abs(a-b)<0.01?'<span class="ok-t">✓</span>':fmtc(a-b)}</td></tr>`}).join('')||'<tr><td class="l muted">Kayıt yok</td></tr>'}</tbody></table>`}
+  if((U.ledView||'cal')==='cal'){el.innerHTML=ledgerCal(type,m,list,ed,type==='lab'?extra:'');return}
   const tot=sum(list.map(e=>e.amount));
   el.innerHTML=`<div class="grid2" style="grid-template-columns:1fr minmax(280px,400px)">
-  <div class="card"><h2>${monthName(m)} kayıtları</h2><div class="scroll"><table><thead><tr><th class="l">Tarih</th>${type==='lab'?'<th class="l">Teknisyen</th><th class="l">Doktor</th>':'<th class="l">Kime</th>'}<th>Tutar</th><th class="l">Açıklama</th><th class="l">Giren</th><th></th></tr></thead><tbody>
+  <div class="card"><div class="row between" style="margin-bottom:8px"><h2 style="margin:0">${monthName(m)} kayıtları</h2>${ledViewBar()}</div><div class="scroll"><table><thead><tr><th class="l">Tarih</th>${type==='lab'?'<th class="l">Teknisyen</th><th class="l">Doktor</th>':'<th class="l">Kime</th>'}<th>Tutar</th><th class="l">Açıklama</th><th class="l">Giren</th><th></th></tr></thead><tbody>
   ${list.map(e=>`<tr class="${ed&&ed.id===e.id?'sel':''}"><td class="l">${trDate(e.date)}</td>${type==='lab'?`<td class="l">${esc(techName(e.techId))}</td><td class="l">${e.docId?docLink(e.docId):'Klinik'}</td>`:`<td class="l">${e.docId?docLink(e.docId):esc(whoLabel(e))}</td>`}<td>${fmt(e.amount)}</td><td class="l note">${esc(e.note||'')}</td><td class="l small muted">${esc(e.bn||'')}</td><td><button class="b s" data-act="ledEdit" data-id="${e.id}">Düzenle</button> <button class="b s d" data-act="ledDel" data-id="${e.id}">Sil</button></td></tr>`).join('')||`<tr><td class="l muted" colspan="7">Bu ay kayıt yok.</td></tr>`}
   ${list.length?`<tr class="tot"><td class="l">TOPLAM</td>${type==='lab'?'<td></td><td></td>':'<td></td>'}<td>${fmt(tot)}</td><td></td><td></td><td></td></tr>`:''}</tbody></table></div></div>
   <div class="card"><h2>${type==='lab'?'Teknisyen bazında':'Kişi / başlık bazında'}</h2><table><tbody>${Object.keys(groups).sort(trSort).map(k=>`<tr><td class="l">${esc(k)}</td><td>${fmt(groups[k])}</td></tr>`).join('')||'<tr><td class="l muted">Kayıt yok</td></tr>'}
@@ -1716,6 +1720,43 @@ function insightsMid(){if(U.kp==='yil')return'';const m=U.month,f=forecast(m),y=
     ${[['Ciro','ciro'],['Net kâr','kar']].map(([l,f2])=>`<tr><td class="l">${l}</td><td>${fmt(Math.round(y.ya[f2]))}</td><td>${y.yb[f2]?fmt(Math.round(y.yb[f2])):'—'}</td><td>${y.nb<y.na?'<span class="muted small">eksik veri</span>':chg(y.ya[f2],y.yb[f2])}</td></tr>`).join('')}</tbody></table>${y.nb<y.na?`<div class="muted small" style="margin-top:4px">Geçen yılın sadece ${y.nb} ayı panelde olduğu için yılbaşından bu yana karşılaştırma yapılmadı.</div>`:''}</div></div>`}
 function insightsBottom(ms,per){const ea=U.kp==='yil'?[]:expenseAlerts(U.month);
   return`${contribHtml(ms,per)}${heatHtml(U.month)}<div id="kpExp">${ea.length?`<h3>Olağandışı artan giderler (${monthName(U.month)})</h3><div class="alist">${ea.map(a=>`<div class="al al-skt"><b>${esc(a.k)}</b><span>${a.proj?'Ayın gidişatına göre ~':''}${fmt(a.cur)} ₺ · son 3 ay ortalaması ${fmt(a.avg)} ₺ · %${fmt(Math.round(a.pct))} fazla</span></div>`).join('')}</div>`:''}</div>`}
+
+/* ================= KAYIT SAYFALARI: TAKVİM GÖRÜNÜMÜ ================= */
+// Kredi Kartı, Fatura, Avans, İade, Teknisyen İşleri: satırlar ayın günleri, sütunlar kişiler.
+const LV={sel:null};
+const ledKey=(type,e)=>type==='lab'?'t:'+(e.techId||''):e.docId?'d:'+e.docId:e.techId?'t:'+e.techId:'x:'+(e.title||'');
+function ledColLabel(k){const[t,id]=[k.slice(0,1),k.slice(2)];if(t==='d')return docLink(id);if(t==='t')return esc(techName(id));return esc(id||'Diğer')}
+function ledViewBar(){const v=U.ledView||'cal';return`<div class="seg"><button class="b s ${v==='cal'?'p':''}" data-act="ledView" data-v="cal">Takvim</button><button class="b s ${v==='list'?'p':''}" data-act="ledView" data-v="list">Liste</button></div>`}
+ACT.ledView=a=>{U.ledView=a.dataset.v;refreshLedger()};
+function ledgerCal(type,m,list,ed,extra){
+  const cols=[...new Set(list.map(e=>ledKey(type,e)))];
+  const ord=k=>{const t=k[0],id=k.slice(2);if(t==='d'){const i=S.doctors.findIndex(d=>d.id===id);return i<0?500:i}if(t==='t'){const i=S.technicians.findIndex(x=>x.id===id);return 1000+(i<0?500:i)}return 3000};
+  cols.sort((a,b)=>ord(a)-ord(b)||trSort(a,b));
+  const days=daysOfMonth(m),t=todayStr(),C={},colT={};let tot=0;
+  list.forEach(e=>{const k=ledKey(type,e),c=(C[e.date]=C[e.date]||{});(c[k]=c[k]||[]).push(e);colT[k]=(colT[k]||0)+(+e.amount||0);tot+=+e.amount||0});
+  const isKK=type==='kk',FAT=isKK?entries('fatura',m):[];const sel=LV.sel&&LV.sel.type===type&&LV.sel.m===m?LV.sel:null;
+  const rows=days.map(k=>{const c=C[k]||{},dt=sum(Object.values(c).flat().map(e=>+e.amount||0)),sun=!isWork(k),gk=isKK?getDay(k).kk:0;
+    const sf=isKK?sum(FAT.filter(e=>e.date===k).map(e=>+e.amount||0)):0;let diff=isKK&&(dt||gk)?dt-gk:0;if(isKK&&Math.abs(diff)>=1&&sf&&Math.abs(dt-sf-gk)<1)diff=0;
+    return`<tr class="${k===t?'today':''} ${sun?'sun':''} ${dt?'':'empty'}"><td class="l"><b>${k.slice(8)}</b> <span class="muted small">${WD[wdi(k)]}</span></td>
+     ${cols.map(col=>{const es=c[col]||[],v=sum(es.map(e=>+e.amount||0)),on=sel&&sel.d===k&&sel.k===col;
+       return`<td class="lc ${v?'has':''} ${on?'on':''}" data-act="ledCell" data-d="${k}" data-k="${esc(col)}" title="${esc(es.map(e=>fmt(e.amount)+(e.note?' · '+e.note:'')).join('\n')||'Bu güne kayıt eklemek için tıklayın')}">${v?fmt(v):''}${es.length>1?`<sup>${es.length}</sup>`:''}</td>`}).join('')}
+     <td><b>${dt?fmt(dt):''}</b></td>${isKK?`<td class="muted">${gk?fmt(gk):''}</td><td>${(dt||gk)?(Math.abs(diff)<1?'<span class="ok-t">✓</span>':`<span class="neg">${fmtc(diff)}</span>`):''}</td>`:''}</tr>`}).join('');
+  let det='';if(sel){const es=((C[sel.d]||{})[sel.k])||[];det=`<div class="ledsel"><div class="row between"><b>${trDate(sel.d)} · ${ledColLabel(sel.k)}</b><button class="b s" data-act="ledSelClose">Kapat</button></div>
+    ${es.length?`<table style="margin-top:6px"><tbody>${es.map(e=>`<tr class="${ed&&ed.id===e.id?'sel':''}"><td>${fmt(e.amount)}</td><td class="l note">${esc(e.note||'')}</td><td class="l small muted">${esc(e.bn||'')}</td><td class="l"><button class="b s" data-act="ledEdit" data-id="${e.id}">Düzenle</button> <button class="b s d" data-act="ledDel" data-id="${e.id}">Sil</button></td></tr>`).join('')}</tbody></table>`:'<div class="muted small" style="margin-top:4px">Bu güne bu kişi için kayıt yok. Yukarıdaki formda tarih ve kişi seçildi; tutarı yazıp kaydedin.</div>'}</div>`}
+  return`<div class="card"><div class="row between" style="margin-bottom:8px"><h2 style="margin:0">${monthName(m)}</h2>${ledViewBar()}</div>
+   ${det}
+   ${cols.length?`<div class="scroll"><table class="sticky1 ledcal"><thead><tr><th class="l">Gün</th>${cols.map(k=>`<th>${ledColLabel(k)}</th>`).join('')}<th>Gün toplamı</th>${isKK?'<th>Genel\'deki KK</th><th>Fark</th>':''}</tr></thead><tbody>${rows}
+    <tr class="tot"><td class="l">TOPLAM</td>${cols.map(k=>`<td>${fmt(colT[k])}</td>`).join('')}<td>${fmt(tot)}</td>${isKK?`<td>${fmt(sum(days.map(k=>getDay(k).kk)))}</td><td></td>`:''}</tr></tbody></table></div>
+    <div class="muted small" style="margin-top:6px">Bir hücreye tıklayınca o günün kayıtları açılır ve formda tarih ile kişi seçilir. Birden fazla kayıt olan hücrelerde küçük sayı kayıt adedini gösterir.${isKK?' "Fark" sütunu bu sayfanın toplamını Genel sayfasındaki günün KK toplamıyla karşılaştırır; föydeki faturalar hesaba katılır.':''}</div>`
+   :`<div class="muted">Bu ay kayıt yok. Yukarıdaki formdan ekleyebilirsiniz.</div>`}
+   ${extra?`<div style="margin-top:12px">${extra}</div>`:''}</div>`}
+ACT.ledCell=a=>{const type=U.tab,d=a.dataset.d,k=a.dataset.k;LV.sel={type,m:U.month,d,k};
+  const di=$('ledDate');if(di)di.value=d;
+  if(type==='lab'){const s=$('ledTech');if(s)s.value=k.slice(2)}
+  else{const s=$('ledWho');if(s){if(k[0]==='x'){s.value='x';const w=$('ledTitleWrap');if(w)w.style.display='';const ti=$('ledTitle');if(ti)ti.value=k.slice(2)}else{s.value=k;const w=$('ledTitleWrap');if(w)w.style.display='none'}}}
+  refreshLedger();const am=$('ledAmt');if(am&&!(((ledCellEntries(type,d,k))||[]).length))am.focus()};
+function ledCellEntries(type,d,k){return entries(type,U.month).filter(e=>e.date===d&&ledKey(type,e)===k)}
+ACT.ledSelClose=()=>{LV.sel=null;refreshLedger()};
 
 /* ===== PAROLALI EXCEL (Office şifreleme) ===== */
 const rdU32=(a,o)=>new DataView(a.buffer,a.byteOffset,a.byteLength).getUint32(o,true);

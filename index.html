@@ -583,7 +583,7 @@ function renderLedger(type){
   main.innerHTML=`<div class="card"><div class="row between"><h2 style="margin:0">${cfg.title}</h2>${monthBar()}${isAdmin()?`<button class="b s" data-act="xlsLedger" data-type="${type}">Excel'e aktar</button>`:''}</div>
     <p class="muted small">${cfg.desc}</p>
     <div class="row"><label class="f">Tarih<input type="date" id="ledDate" value="${defDate}"></label>${who}
-      <label class="f">Tutar (₺)<input id="ledAmt" class="num" inputmode="decimal" value="${ed?fmt(ed.amount):''}" data-enter="ledSave"></label>
+      ${type==='kk'?(()=>{const f=ed?kkFatFor(ed).f:0;return`<label class="f">Kredi kartı (₺)<input id="ledKK" class="num" inputmode="decimal" value="${ed?fmt(ed.amount-f):''}" data-enter="ledSave"></label><label class="f">Fatura (₺)<input id="ledFat" class="num" inputmode="decimal" value="${f?fmt(f):''}" placeholder="varsa" data-enter="ledSave"></label><label class="f">Toplam<input id="ledAmt" class="num" readonly tabindex="-1" value="${ed?fmt(ed.amount):''}" style="background:#f6f9f8"></label>`})():`<label class="f">Tutar (₺)<input id="ledAmt" class="num" inputmode="decimal" value="${ed?fmt(ed.amount):''}" data-enter="ledSave"></label>`}
       <label class="f" style="flex:1;min-width:160px">Açıklama<input id="ledNote" value="${esc(ed&&ed.note||'')}" data-enter="ledSave"></label>
       <button class="b p" data-act="ledSave">${ed?'Güncelle':'Kaydet'}</button>${ed?'<button class="b" data-act="ledCancel">Vazgeç</button>':''}</div></div>
     <div id="ledBody"></div>`;
@@ -604,21 +604,34 @@ function refreshLedger(){
   ${list.length?`<tr class="tot"><td class="l">TOPLAM</td>${type==='lab'?'<td></td><td></td>':'<td></td>'}<td>${fmt(tot)}</td><td></td><td></td><td></td></tr>`:''}</tbody></table></div></div>
   <div class="card"><h2>${type==='lab'?'Teknisyen bazında':'Kişi / başlık bazında'}</h2><table><tbody>${Object.keys(groups).sort(trSort).map(k=>`<tr><td class="l">${esc(k)}</td><td>${fmt(groups[k])}</td></tr>`).join('')||'<tr><td class="l muted">Kayıt yok</td></tr>'}
   ${list.length?`<tr class="tot"><td class="l">Toplam</td><td>${fmt(tot)}</td></tr>`:''}</tbody></table>${extra}</div></div>`}
-CHANGE.push(t=>{if(t.id==='ledWho'){const w=$('ledTitleWrap');if(w)w.style.display=t.value==='x'?'':'none'}if(t.id==='ledAmt'){const v=parseNum(t.value);t.value=v?fmt(v):''}});
+CHANGE.push(t=>{if(t.id==='ledWho'){const w=$('ledTitleWrap');if(w)w.style.display=t.value==='x'?'':'none'}if(t.id==='ledAmt'||t.id==='ledKK'||t.id==='ledFat'){const v=parseNum(t.value);t.value=v?fmt(v):''}});
 ACT.ledSave=()=>{
-  const type=U.tab,date=$('ledDate').value,amount=parseNum($('ledAmt').value),note=$('ledNote').value.trim();
-  if(!date){toast('Tarih seçin');return}if(!amount){toast('Tutar girin');$('ledAmt').focus();return}
+  const type=U.tab,date=$('ledDate').value,note=$('ledNote').value.trim();const kkv=type==='kk'?parseNum($('ledKK').value)||0:0,fv=type==='kk'?parseNum($('ledFat').value)||0:0;
+  const amount=type==='kk'?kkv+fv:parseNum($('ledAmt').value);
+  if(!date){toast('Tarih seçin');return}if(!amount){toast('Tutar girin');(type==='kk'?$('ledKK'):$('ledAmt')).focus();return}
   const e={date,amount,note,docId:null,techId:null,title:''};
   if(type==='lab'){e.techId=$('ledTech').value||null;e.docId=$('ledDoc').value||null;if(!e.techId){toast('Teknisyen seçin');return}}
   else{const w=$('ledWho').value;if(!w){toast('Kime olduğunu seçin');return}
     if(w==='x'){e.title=$('ledTitle').value.trim();if(!e.title){toast('Başlık yazın');return}}else if(w.startsWith('d:'))e.docId=w.slice(2);else e.techId=w.slice(2)}
   const ed=editEntry(type);const id=ed?ed.id:uid();const m=ym(date);
   if(ed&&ed.m!==m)patchMonth(ed.m,{[type]:{[id]:DEL}});
+  if(type==='kk'){const old=ed?kkFatFor(ed):{fid:null,m:null};const auto=/KK\s[\d.]+\s\+\sfatura\s[\d.]+/;if(auto.test(e.note)||(!e.note&&fv))e.note=(e.note.replace(auto,'').replace(/^\s*·\s*|\s*·\s*$/g,'')+(fv?(e.note.replace(auto,'').trim()?' · ':'')+`KK ${fmt(kkv)} + fatura ${fmt(fv)}`:'')).trim();
+    if(old.fid&&(old.m!==m||!fv))patchMonth(old.m,{fatura:{[old.fid]:DEL}});
+    if(fv){const fid=old.fid||'f'+uid();e.fid=fid;patchMonth(m,{fatura:{[fid]:{date,docId:e.docId,techId:e.techId,title:e.title,amount:fv,note:'Kredi kartı kaydıyla birlikte girildi',kid:id,...me(),at:Date.now()}}})}else e.fid=DEL}
   patchMonth(m,{[type]:{[id]:{...e,...me(),at:ed?(ed.at||Date.now()):Date.now()}}});
   U.edit[type]=null;U.date=date;if(m!==U.month)U.month=m;toast(ed?'Güncellendi':'Kaydedildi');renderLedger(type);const am=$('ledAmt');if(am)am.focus()};
 ACT.ledCancel=()=>{U.edit[U.tab]=null;renderLedger(U.tab)};
 ACT.ledEdit=a=>{U.edit[U.tab]={id:a.dataset.id,m:U.month};renderLedger(U.tab);window.scrollTo(0,0)};
-ACT.ledDel=a=>{if(!confirm('Bu kayıt silinsin mi?'))return;patchMonth(U.month,{[U.tab]:{[a.dataset.id]:DEL}})};
+ACT.ledDel=a=>{const t=U.tab,x=(Mo(U.month)[t]||{})[a.dataset.id];const lf=t==='kk'&&x?kkFatFor({id:a.dataset.id,m:U.month,...x}):{};
+  if(!confirm(lf.fid?`Bu kayıt ve bağlı ${fmt(lf.f)} ₺ fatura silinsin mi?`:'Bu kayıt silinsin mi?'))return;patchMonth(U.month,{[t]:{[a.dataset.id]:DEL}});if(lf.fid)patchMonth(lf.m,{fatura:{[lf.fid]:DEL}})};
+// Bir KK kaydına bağlı fatura: önce doğrudan bağlantı, yoksa aynı gün aynı kişideki (açıklamadaki tutarla eşleşen) fatura
+function kkFatFor(e){if(!e)return{fid:null,f:0,m:null};const m=ym(e.date);
+  if(e.fid){const f=(Mo(m).fatura||{})[e.fid];if(f)return{fid:e.fid,f:+f.amount||0,m}}
+  const same=x=>x.date===e.date&&(x.docId||null)===(e.docId||null)&&(x.techId||null)===(e.techId||null)&&(!x.kid||x.kid===e.id);
+  const L=Object.entries(Mo(m).fatura||{}).map(([id,x])=>({id,...x})).filter(same);if(!L.length)return{fid:null,f:0,m:null};
+  const nm=String(e.note||'').match(/fatura\s*([\d.]+)/i),want=nm?parseNum(nm[1]):null;const hit=L.find(x=>want!=null&&Math.abs((+x.amount||0)-want)<1)||L[0];
+  return hit&&(+hit.amount||0)<=(+e.amount||0)?{fid:hit.id,f:+hit.amount||0,m}:{fid:null,f:0,m:null}}
+INPUT.push(t=>{if(t.id==='ledKK'||t.id==='ledFat'){const s=(parseNum(($('ledKK')||{}).value)||0)+(parseNum(($('ledFat')||{}).value)||0);const a=$('ledAmt');if(a)a.value=s?fmt(s):''}});
 
 /* ================= AYLIK HESAP (yönetici) ================= */
 const CF=['genel','iade','s1','tek','s2','yuzde','avans','s3','kk','kkNet','kkKes','s4','s5','s6','impTutar','net'];

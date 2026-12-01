@@ -132,6 +132,13 @@ table.ledcal td sup{font-size:10px;color:var(--muted);margin-left:2px}table.ledc
 .ledcal .split{font-size:11px;font-weight:400;color:var(--muted);white-space:nowrap;margin-top:1px}.ledcal .split .fa{color:#b42318}
 .foy td,.foy th{padding:6px 8px}.foyg{grid-template-columns:minmax(0,2fr) minmax(250px,1fr)}.foy td.l .small{max-width:240px;white-space:normal}@media(max-width:1440px){.foyg{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.foyg>div:first-child{grid-column:1/-1}}@media(max-width:900px){.foyg{grid-template-columns:minmax(0,1fr)}}.foy .fa{color:#b42318}.foynote{margin-top:10px;padding:8px 10px;background:#fff9e8;border:1px solid #f3dca1;border-radius:10px;font-size:13px}
 .homehead .kpis{display:grid;grid-template-columns:repeat(3,minmax(130px,1fr));gap:10px}@media(max-width:700px){.homehead .kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.homehead .kpi .v{font-size:15px}}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}.cal .ch{font-size:12px;color:var(--muted);text-align:center;padding-bottom:2px}
+.cd{position:relative;border:1px solid var(--line);background:#fff;border-radius:10px;min-height:56px;padding:6px 6px 4px;text-align:left;font:inherit;cursor:pointer;overflow:hidden;color:var(--ink)}
+.cd::before{content:"";position:absolute;left:0;right:0;bottom:0;height:var(--h,0%);background:#e3f1f0;z-index:0}.cd>*{position:relative;z-index:1}.cd b{display:block;font-size:14px}.cd span{display:block;font-size:12px;color:var(--pri);font-weight:600;font-variant-numeric:tabular-nums}
+.cd.empty{border:0;background:none;cursor:default}.cd.sun{background:#fafbfb;color:var(--muted)}.cd.today{border-color:#e0b43a}.cd.on{outline:2px solid var(--pri);outline-offset:-1px;background:var(--pri2)}.cd:hover{border-color:var(--pri)}.cd .dot{position:absolute;top:6px;right:6px;width:7px;height:7px;border-radius:50%;background:var(--red);z-index:2}
+@media(max-width:700px){.cal{gap:3px}.cd{min-height:44px;padding:4px 3px;border-radius:8px}.cd b{font-size:12px}.cd span{font-size:10px}}
+.fedit{margin-left:6px;padding:2px 8px!important;font-size:11px!important}.fegrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-top:8px}.fe{display:grid;grid-template-columns:90px 1fr;gap:4px 6px;align-items:center}.fe label{font-size:13px;font-weight:600}.fe input{width:100%;min-width:0}table.ledcal td.lc.dup{background:#fff4d6}table.ledcal td.lc.dup sup{color:#b45309;font-weight:700}
+.fe input+input{grid-column:2;font-size:12px;padding:5px 8px}
 .foynotes{margin-top:10px;font-size:13px;display:grid;gap:4px}.foynotes span{font-weight:600}.foynotes span a{font-weight:600}
 .homehead{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:14px}.homehead h2{margin:2px 0 0;font-size:22px}
 .homegrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;align-items:start}.homegrid .card{margin:0}
@@ -506,7 +513,7 @@ function refresh(){
 /* ================= GENEL (GÜNLÜK) ================= */
 function renderGenel(){
   const d=U.date,day=getDay(d);const docs=S.doctors.filter(x=>x.active!==false||day.e[x.id]);
-  main.innerHTML=`<div class="card" id="dayFoy"></div><div class="grid2"><div class="card"><h2>Günlük giriş</h2>
+  main.innerHTML=`<div class="card" id="dayCal"></div><div class="card" id="dayFoy"></div><div class="grid2"><div class="card"><h2>Günlük giriş</h2>
     <div class="row" style="margin-bottom:12px"><button class="b s" data-act="dayPrev">‹</button><input type="date" id="dayDate" value="${d}"><button class="b s" data-act="dayNext">›</button><button class="b s" data-act="dayToday">Bugün</button></div>
     ${docs.length?'':`<div class="hint">Henüz doktor yok.${isAdmin()?' Yönetim sekmesinden doktor ekleyin.':' Yöneticinizden doktorları eklemesini isteyin.'}</div>`}
     <table><thead><tr><th class="l">Doktor / başlık</th><th>Bugünkü kazanç (₺)</th></tr></thead><tbody>
@@ -535,7 +542,7 @@ function refreshGenel(){
       <tr class="tot"><td class="l">${day.h?'Toplam harcama':'Kalemlerin toplamı = harcama'}</td><td>${fmt(ei.harcama)} ₺</td><td></td></tr></tbody></table>
       ${ei.rest<0?'<div class="neg small">Dökümdeki kalemlerin toplamı, girilen toplam harcamadan fazla. Toplamı ya da kalemleri kontrol edin.</div>':''}`:'<div class="muted small" style="margin-top:4px">Döküm kalemi yok.</div>'}
   const c=dayCalc(U.date);const kp=$('dayKpis');if(kp)kp.innerHTML=[['Toplam',c.toplam],['Harcama',c.harcama],...(c.vergi?[['İçindeki vergi',c.vergi]]:[]),['Kalan',c.kalan],['Kredi kartı',c.kk]].map(([a,v])=>`<div class="kpi"><div class="k">${a}</div><div class="v">${fmtc(v)}</div></div>`).join('')+`<div class="kpi net"><div class="k">NET (nakit)</div><div class="v">${fmtc(c.net)}</div></div>`;
-  drawDayFoy();renderMonthTable()}
+  drawDayCal();if(!FE.k)drawDayFoy();renderMonthTable()}
 function renderMonthTable(){
   const el=$('monthTable');if(!el)return;const m=U.month,days=monthDays(m);
   if(!days.length){el.innerHTML='<div class="muted">Bu ay için kayıt yok.</div>';return}
@@ -546,7 +553,7 @@ function renderMonthTable(){
   el.innerHTML=`<table class="sticky1"><thead><tr><th class="l">Tarih</th>${docs.map(d=>`<th>${docLink(d.id,d.name)}</th>`).join('')}<th>Toplam</th><th>Harcama</th><th>Vergi</th><th>Kalan</th><th>Kredi kartı</th><th>Net</th><th class="l">Not</th></tr></thead><tbody>${rows}
   <tr class="tot"><td class="l">AY TOPLAMI</td>${docs.map(d=>`<td>${fmt(DT[d.id])}</td>`).join('')}<td>${fmt(T.toplam)}</td><td>${fmt(T.harcama)}</td><td>${fmt(T.vergi)}</td><td>${fmt(T.kalan)}</td><td>${fmt(T.kk)}</td><td class="netc">${fmtc(T.net)}</td><td></td></tr></tbody></table>
   <div class="muted small" style="margin-top:6px">Satıra tıklayınca o günü açar.<span class="hide-m"> Harcama hücresinin üzerine gelince kalemleri görürsünüz.</span><span class="only-mi">Tabloyu sağa kaydırarak tüm sütunları görebilirsiniz.</span></div>`}
-function setDate(d){U.date=d;U.month=ym(d);syncWatch();renderGenel()}
+function setDate(d){U.date=d;U.month=ym(d);FE.k=null;syncWatch();renderGenel()}
 ACT.dayPrev=()=>setDate(shiftDay(U.date,-1));
 ACT.dayNext=()=>setDate(shiftDay(U.date,1));
 ACT.dayToday=()=>setDate(todayStr());
@@ -1694,6 +1701,8 @@ function attentionList(){const t=todayStr(),m=ym(t),pm=shiftMonth(m,-1),out=[];
   // Avans kontrolü (bu ay): avans, o ana kadarki payın %80'ine ulaştıysa
   monthDoctors(m).forEach(d=>{const c=calcDoc(m,d);if(c.avans>0&&c.yuzde>0&&c.avans>=c.yuzde*.8)add(c.avans>c.yuzde?'r':'y',`${d.name}: bu ay ${fmt(c.avans)} avans aldı, şu ana kadarki payı ${fmt(c.yuzde)}${c.avans>c.yuzde?' (payını aştı)':' (payının %'+fmt(Math.round(c.avans/c.yuzde*100))+'\'i)'}`,{doc:d.id});
     else if(c.avans>0&&c.yuzde<=0)add('r',`${d.name}: bu ay ${fmt(c.avans)} avans aldı ama henüz kazancı yok`,{doc:d.id})});
+  // Çift kayıtlar
+  if(typeof dupList==='function')[pm,m].forEach(mm=>dupList(mm).forEach(g=>add('y',`${trDate(g.date)}: ${dupName(g.k)} için ${g.n} ayrı ${DUP_T[g.t]} kaydı var (toplam ${fmt(g.tot)})`,{tab:'genel',d:g.date})));
   // Geciken taksitler
   if(typeof hpAll==='function'){const L=hpAll().filter(h=>h.lateAmt>0);if(L.length)add('y',`${L.length} hastanın taksiti gecikti, toplam ${fmt(sum(L.map(h=>h.lateAmt)))} ₺ (en uzun ${Math.max(...L.map(h=>h.lateDays))} gün)`,{tab:'hasta'})}
   // Gider uyarıları
@@ -1767,7 +1776,7 @@ function ledgerCal(type,m,list,ed,extra){
     const sf=isKK?sum(FAT.filter(e=>e.date===k).map(e=>+e.amount||0)):0;let diff=isKK&&(dt||gk)?dt-gk:0;if(isKK&&Math.abs(diff)>=1&&sf&&Math.abs(dt-sf-gk)<1)diff=0;
     return`<tr class="${k===t?'today':''} ${sun?'sun':''} ${dt?'':'empty'}"><td class="l"><b>${k.slice(8)}</b> <span class="muted small">${WD[wdi(k)]}</span></td>
      ${cols.map(col=>{const es=c[col]||[],v=sum(es.map(e=>+e.amount||0)),on=sel&&sel.d===k&&sel.k===col;
-       return`<td class="lc ${v?'has':''} ${on?'on':''}" data-act="ledCell" data-d="${k}" data-k="${esc(col)}" title="${esc(es.map(e=>fmt(e.amount)+(e.note?' · '+e.note:'')).join('\n')||'Bu güne kayıt eklemek için tıklayın')}">${v?fmt(v):''}${es.length>1?`<sup>${es.length}</sup>`:''}${isKK&&v?split(v,((FM[k]||{})[col])||0):''}</td>`}).join('')}
+       return`<td class="lc ${v?'has':''} ${on?'on':''} ${es.length>1?'dup':''}" data-act="ledCell" data-d="${k}" data-k="${esc(col)}" title="${esc(es.map(e=>fmt(e.amount)+(e.note?' · '+e.note:'')).join('\n')||'Bu güne kayıt eklemek için tıklayın')}">${v?fmt(v):''}${es.length>1?`<sup>${es.length}</sup>`:''}${isKK&&v?split(v,((FM[k]||{})[col])||0):''}</td>`}).join('')}
      <td><b>${dt?fmt(dt):''}</b>${isKK&&dt?split(dt,sf):''}</td>${isKK?`<td class="muted">${gk?fmt(gk):''}</td><td>${(dt||gk)?(Math.abs(diff)<1?'<span class="ok-t">✓</span>':`<span class="neg">${fmtc(diff)}</span>`):''}</td>`:''}</tr>`}).join('');
   let det='';if(sel){const es=((C[sel.d]||{})[sel.k])||[];det=`<div class="ledsel"><div class="row between"><b>${trDate(sel.d)} · ${ledColLabel(sel.k)}</b><button class="b s" data-act="ledSelClose">Kapat</button></div>
     ${es.length?`<table style="margin-top:6px"><tbody>${es.map(e=>`<tr class="${ed&&ed.id===e.id?'sel':''}"><td>${fmt(e.amount)}</td><td class="l note">${esc(e.note||'')}</td><td class="l small muted">${esc(e.bn||'')}</td><td class="l"><button class="b s" data-act="ledEdit" data-id="${e.id}">Düzenle</button> <button class="b s d" data-act="ledDel" data-id="${e.id}">Sil</button></td></tr>`).join('')}</tbody></table>`:'<div class="muted small" style="margin-top:4px">Bu güne bu kişi için kayıt yok. Yukarıdaki formda tarih ve kişi seçildi; tutarı yazıp kaydedin.</div>'}</div>`}
@@ -1775,7 +1784,7 @@ function ledgerCal(type,m,list,ed,extra){
    ${det}
    ${cols.length?`<div class="scroll"><table class="sticky1 ledcal"><thead><tr><th class="l">Gün</th>${cols.map(k=>`<th>${ledColLabel(k)}${type==='avans'&&list.filter(e=>ledKey(type,e)===k).every(isDaily)?'<div class="small muted" style="font-weight:400">günlük ücret</div>':''}</th>`).join('')}<th>Gün toplamı</th>${isKK?'<th>Genel\'deki KK</th><th>Fark</th>':''}</tr></thead><tbody>${rows}
     <tr class="tot"><td class="l">TOPLAM</td>${cols.map(k=>`<td>${fmt(colT[k])}${isKK?split(colT[k],FC[k]||0):''}</td>`).join('')}<td>${fmt(tot)}${isKK?split(tot,sum(Object.values(FC))):''}</td>${isKK?`<td>${fmt(sum(days.map(k=>getDay(k).kk)))}</td><td></td>`:''}</tr></tbody></table></div>
-    <div class="muted small" style="margin-top:6px">Bir hücreye tıklayınca o günün kayıtları açılır ve formda tarih ile kişi seçilir. Birden fazla kayıt olan hücrelerde küçük sayı kayıt adedini gösterir.${isKK?' Faturası olan hücrelerin altında tutarın ne kadarının kredi kartı (KK), ne kadarının fatura (F) olduğu yazar.':''}${isKK?' "Fark" sütunu bu sayfanın toplamını Genel sayfasındaki günün KK toplamıyla karşılaştırır; föydeki faturalar hesaba katılır.':''}</div>`
+    <div class="muted small" style="margin-top:6px">Bir hücreye tıklayınca o günün kayıtları açılır ve formda tarih ile kişi seçilir. Sarı hücreler aynı gün aynı kişiye birden fazla kayıt girildiğini gösterir (küçük sayı kayıt adedi); yanlışlıkla iki kez girildiyse hücreye tıklayıp fazlasını silin.${isKK?' Faturası olan hücrelerin altında tutarın ne kadarının kredi kartı (KK), ne kadarının fatura (F) olduğu yazar.':''}${isKK?' "Fark" sütunu bu sayfanın toplamını Genel sayfasındaki günün KK toplamıyla karşılaştırır; föydeki faturalar hesaba katılır.':''}</div>`
    :`<div class="muted">Bu ay kayıt yok. Yukarıdaki formdan ekleyebilirsiniz.</div>`}
    ${extra?`<div style="margin-top:12px">${extra}</div>`:''}</div>`}
 ACT.ledCell=a=>{const type=U.tab,d=a.dataset.d,k=a.dataset.k;LV.sel={type,m:U.month,d,k};
@@ -1818,9 +1827,11 @@ function drawDayFoy(){const el=$('dayFoy');if(!el)return;const d=U.date,m=ym(d),
   const kh=isAdmin()&&typeof kasaMoves==='function'?kasaMoves(m).filter(e=>e.date===d):[];
   const wd=['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'][new Date(d+'T12:00:00').getDay()];
   el.innerHTML=`<div class="row between" style="margin-bottom:10px"><h2 style="margin:0">Günün föyü · ${trDate(d)} <span class="muted" style="font-weight:400">${wd}</span></h2>
-    <div class="row"><button class="b s" data-act="dayPrev" aria-label="Önceki gün">‹ Önceki gün</button><button class="b s" data-act="dayToday">Bugün</button><button class="b s" data-act="dayNext" aria-label="Sonraki gün">Sonraki gün ›</button></div></div>
+    <div class="row"><select id="feAdd" class="cat-s" style="font-size:13px;padding:5px 8px"><option value="">+ Kişi için kayıt ekle…</option><optgroup label="Doktorlar">${S.doctors.filter(z=>z.active!==false).map(z=>`<option value="d:${z.id}">${esc(z.name)}</option>`).join('')}</optgroup><optgroup label="Teknisyenler">${S.technicians.filter(z=>z.active!==false).map(z=>`<option value="t:${z.id}">${esc(z.name)}</option>`).join('')}</optgroup></select><button class="b s" data-act="dayPrev" aria-label="Önceki gün">‹</button><button class="b s" data-act="dayNext" aria-label="Sonraki gün">›</button></div></div>
+   ${(()=>{const D=dupList(m,d);return D.length?`<div class="alist" style="margin-bottom:10px">${D.map(g=>`<div class="al al-skt"><b>Çift kayıt</b><span>${esc(dupName(g.k))} için bu günde ${g.n} ayrı ${DUP_T[g.t]} kaydı var (toplam ${fmt(g.tot)}). Yanlışlıkla iki kez girildiyse <button class="b s" data-act="feOpen" data-k="${esc(g.k)}">Düzenle</button> ile tek kayda indirin${g.t==='kk'||g.t==='fatura'?' ya da Kredi Kartı sayfasından silin':''}.</span></div>`).join('')}</div>`:''})()}
+   ${foyEditor()}
    ${rows.length||c.harcama||x.kk||x.n?`<div class="g2e foyg" style="margin-top:0"><div><div class="scroll"><table class="foy"><thead><tr><th class="l">Kişi</th>${cols.map(([,l])=>`<th>${l}</th>`).join('')}</tr></thead><tbody>
-     ${rows.map(r=>`<tr><td class="l"><b>${name(r.k)}</b></td>${cols.map(([f])=>`<td>${v(r[f],f==='fat'?'fa':f==='iade'||f==='avans'||f==='gunluk'?'neg':'')}</td>`).join('')}</tr>`).join('')}
+     ${rows.map(r=>`<tr><td class="l"><b>${name(r.k)}</b> <button class="b s fedit" data-act="feOpen" data-k="${esc(r.k)}" title="Bu kişinin günlük kayıtlarını düzenle">Düzenle</button></td>${cols.map(([f])=>`<td>${v(r[f],f==='fat'?'fa':f==='iade'||f==='avans'||f==='gunluk'?'neg':'')}</td>`).join('')}</tr>`).join('')}
      <tr class="tot"><td class="l">TOPLAM</td>${cols.map(([f])=>`<td>${fmt(sum(rows.map(r=>r[f])))}</td>`).join('')}</tr></tbody></table></div>${rows.some(r=>r.notes.length)?`<div class="foynotes"><b>Açıklamalar</b>${rows.filter(r=>r.notes.length).map(r=>`<div><span>${name(r.k)}</span> ${r.notes.map(esc).join(' · ')}</div>`).join('')}</div>`:''}</div>
     <div><table class="foy"><tbody>
       <tr><td class="l">Toplam kazanç</td><td><b>${fmt(c.toplam)}</b>${x.ft&&Math.abs(x.ft-c.toplam)>=1?` <span class="neg small">föyde ${fmt(x.ft)}</span>`:''}</td></tr>
@@ -1844,6 +1855,49 @@ function renderHome(){const t=todayStr(),c=dayCalc(t),adm=isAdmin();const groups
    <div class="homegrid">${Object.entries(groups).map(([g,ls])=>`<div class="card"><h2>${esc(g||'Sayfalar')}</h2><div class="tiles">${ls.map(([k,l])=>`<button class="tile" data-act="goTab" data-tab="${k}"><b>${esc(l.replace(' (Günlük)',''))}</b><span>${esc(TDESC[k]||'')}</span></button>`).join('')}</div></div>`).join('')}</div>`;
   if(adm&&!ALL.m)loadAll().then(()=>{if(U.tab==='home')renderHome()}).catch(()=>{})}
 ACT.goTab=a=>{U.tab=a.dataset.tab;U.edit={};render();window.scrollTo(0,0)};
+/* ================= GENEL: TAKVİM + FÖYDEN DÜZENLEME ================= */
+const FE={k:null};
+function drawDayCal(){const el=$('dayCal');if(!el)return;const m=ym(U.date),days=daysOfMonth(m),t=todayStr();
+  const first=wdi(days[0]);const vals=days.map(k=>dayCalc(k).toplam);const mx=Math.max(1,...vals);
+  const DD=new Set(dupList(m).map(g=>g.date));const cells=Array(first).fill('<div class="cd empty"></div>').concat(days.map((k,i)=>{const v=vals[i],x=getDay(k);const warn=(x.ft&&Math.abs(x.ft-v)>=1)||DD.has(k);
+    return`<button class="cd ${k===U.date?'on':''} ${k===t?'today':''} ${isWork(k)?'':'sun'} ${v?'has':''}" data-act="calDay" data-d="${k}" style="${v?`--h:${Math.round(v/mx*100)}%`:''}" title="${trDate(k)}${v?' · '+fmt(v)+' ₺':''}"><b>${+k.slice(8)}</b>${v?`<span>${v>=1000?Math.round(v/1000)+' b':fmt(v)}</span>`:''}${warn?'<i class="dot"></i>':''}</button>`}));
+  el.innerHTML=`<div class="row between" style="margin-bottom:8px"><h2 style="margin:0">${monthName(m)}</h2><div class="row"><button class="b s" data-act="calPrev" aria-label="Önceki ay">‹</button><button class="b s" data-act="dayToday">Bugün</button><button class="b s" data-act="calNext" aria-label="Sonraki ay">›</button></div></div>
+   <div class="cal">${WD.map(w=>`<div class="ch">${w}</div>`).join('')}${cells.join('')}</div>
+   <div class="muted small" style="margin-top:6px">Güne tıklayınca föyü açılır. Rakam o günün toplam kazancıdır (b = bin). Kırmızı nokta: föy toplamı tutmuyor ya da aynı kişiye çift kayıt var.</div>`}
+ACT.calDay=a=>{U.date=a.dataset.d;U.month=ym(U.date);FE.k=null;syncWatch&&syncWatch();renderGenel()};
+ACT.calPrev=()=>{const m=shiftMonth(ym(U.date),-1);U.date=m+'-01';U.month=m;FE.k=null;syncWatch&&syncWatch();renderGenel()};
+ACT.calNext=()=>{const m=shiftMonth(ym(U.date),1);U.date=m+'-01';U.month=m;FE.k=null;syncWatch&&syncWatch();renderGenel()};
+function foyPersonEntries(k){const d=U.date,m=ym(d),t=k[0],id=k.slice(2);const mine=e=>e.date===d&&(t==='d'?e.docId===id:t==='t'?(e.techId===id&&!e.docId):(!e.docId&&!e.techId&&(e.title||'')===id));
+  const L=x=>entries(x,m).filter(mine);const av=L('avans');return{kk:L('kk'),fatura:L('fatura'),iade:L('iade'),avans:av.filter(e=>!isDaily(e)),gunluk:av.filter(isDaily)}}
+function foyEditor(){if(!FE.k)return'';const k=FE.k,t=k[0],id=k.slice(2),E=foyPersonEntries(k),x=getDay(U.date);
+  const s=l=>sum(l.map(e=>+e.amount||0)),fat=s(E.fatura),kkAll=s(E.kk),kk=Math.max(0,kkAll-fat);const n=l=>{const e=l.find(z=>z.note&&!/^KK\s[\d.]+\s\+\sfatura/.test(z.note));return e?e.note:''};
+  const f=(key,label,val,note,show=true)=>show?`<div class="fe"><label>${label}</label><input class="num" inputmode="decimal" id="fe_${key}" value="${val?fmt(val):''}" placeholder="0"><input id="fe_${key}_n" value="${esc(note||'')}" placeholder="açıklama"></div>`:'';
+  const multi=['kk','iade','avans','gunluk'].filter(x2=>E[x2].length>1);
+  return`<div class="ledsel"><div class="row between"><b>${trDate(U.date)} · ${t==='d'?docLink(id):t==='t'?esc(techName(id)):esc(id)} için düzenle</b><button class="b s" data-act="feClose">Kapat</button></div>
+   <div class="fegrid">${f('earn','Kazanç',t==='d'?+x.e[id]||0:0,'',t==='d').replace(/<input id="fe_earn_n"[^>]*>/,'')}${f('kk','Kredi kartı',kk,n(E.kk))}${f('fat','Fatura',fat,'').replace(/<input id="fe_fat_n"[^>]*>/,'')}${f('iade','İade',s(E.iade),n(E.iade))}${f('avans','Avans',s(E.avans),n(E.avans))}${f('gunluk','Günlük ücret',s(E.gunluk),n(E.gunluk))}</div>
+   ${multi.length?`<div class="muted small" style="margin-top:6px">Bu gün için birden fazla ${multi.map(x2=>({kk:'kredi kartı',iade:'iade',avans:'avans',gunluk:'günlük ücret'})[x2]).join(', ')} kaydı var; kaydedince tek kayıtta birleştirilir.</div>`:''}
+   <div class="row" style="margin-top:8px"><button class="b p" data-act="feSave">Kaydet</button><span class="muted small">Boş bırakılan ya da 0 yazılan kalemin kaydı silinir.</span></div></div>`}
+ACT.feOpen=a=>{FE.k=a.dataset.k;drawDayFoy();const el=$('fe_'+(FE.k[0]==='d'?'earn':'avans'));el&&el.focus()};
+ACT.feClose=()=>{FE.k=null;drawDayFoy()};
+CHANGE.push(t=>{if(U.tab!=='genel')return;if(t.id==='feAdd'&&t.value){FE.k=t.value;drawDayFoy()}else if(/^fe_(earn|kk|fat|iade|avans|gunluk)$/.test(t.id)){const v=parseNum(t.value);t.value=v?fmt(v):''}});
+ACT.feAddPick=()=>{const v=($('feAdd')||{}).value;if(!v)return;FE.k=v;drawDayFoy()};
+ACT.feSave=()=>{const k=FE.k;if(!k)return;const d=U.date,m=ym(d),t=k[0],id=k.slice(2),E=foyPersonEntries(k),num=x=>parseNum(($('fe_'+x)||{}).value)||0,nt=x=>(($('fe_'+x+'_n')||{}).value||'').trim();
+  const base={date:d,docId:t==='d'?id:null,techId:t==='t'?id:null,title:t==='x'?id:'',...me()};const p={};const put=(L,eid,v)=>{(p[L]=p[L]||{})[eid]=v};
+  if(t==='d'){const v=num('earn');p.days={[d]:{e:{[id]:v||DEL}}}}
+  const one=(L,list,amount,extra)=>{if(!amount){list.forEach(e=>put(L,e.id,DEL));return null}const eid=list[0]?list[0].id:uid();list.slice(1).forEach(e=>put(L,e.id,DEL));put(L,eid,{...base,amount,...extra,at:list[0]?(list[0].at||Date.now()):Date.now()});return eid};
+  const kkv=num('kk'),fv=num('fat');E.fatura.forEach(e=>put('fatura',e.id,DEL));
+  const kid=one('kk',E.kk,kkv+fv,{note:[nt('kk'),fv?`KK ${fmt(kkv)} + fatura ${fmt(fv)}`:''].filter(Boolean).join(' · '),fid:DEL});
+  if(fv&&kid){const fid='f'+uid();put('fatura',fid,{...base,amount:fv,note:'Föyden girildi',kid,at:Date.now()});p.kk[kid].fid=fid}
+  one('iade',E.iade,num('iade'),{note:nt('iade')});
+  const pd=t==='d'?docById(id):t==='t'?techById(id):null,dailyP=!!(pd&&pd.daily);
+  const avId=one('avans',E.avans,num('avans'),{note:nt('avans'),kind:dailyP?'avans':DEL});
+  const gl=E.gunluk;const gv=num('gunluk');if(!gv)gl.forEach(e=>put('avans',e.id,DEL));else{const gid=gl[0]?gl[0].id:uid();gl.slice(1).forEach(e=>put('avans',e.id,DEL));put('avans',gid,{...base,amount:gv,note:nt('gunluk'),kind:dailyP?DEL:'gunluk',at:gl[0]?(gl[0].at||Date.now()):Date.now()})}
+  patchMonth(m,p);FE.k=null;toast('Föy güncellendi');setTimeout(()=>{if(U.tab==='genel')refreshGenel()},80)};
+/* Aynı gün aynı kişiye birden fazla kayıt uyarısı */
+const DUP_T={kk:'kredi kartı',fatura:'fatura',iade:'iade',avans:'avans'};
+function dupList(m,day){const out=[];Object.keys(DUP_T).forEach(t=>{const G={};entries(t,m).forEach(e=>{if(day&&e.date!==day)return;const k=e.docId?'d:'+e.docId:e.techId?'t:'+e.techId:'x:'+(e.title||'');const g=k+'|'+e.date;(G[g]=G[g]||{t,k,date:e.date,n:0,tot:0}).n++;G[g].tot+=+e.amount||0});
+  Object.values(G).filter(g=>g.n>1).forEach(g=>out.push(g))});return out.sort((a,b)=>a.date.localeCompare(b.date))}
+const dupName=k=>k[0]==='d'?docName(k.slice(2)):k[0]==='t'?techName(k.slice(2)):(k.slice(2)||'Diğer');
 
 /* ===== PAROLALI EXCEL (Office şifreleme) ===== */
 const rdU32=(a,o)=>new DataView(a.buffer,a.byteOffset,a.byteLength).getUint32(o,true);

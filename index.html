@@ -439,16 +439,17 @@ function whoLabel(e){if(e.docId)return docName(e.docId);if(e.techId)return techN
 function docGenel(m,id){return sum(monthDays(m).map(k=>(Mo(m).days[k].e||{})[id]))}
 function docHasData(m,id){return!!docGenel(m,id)||['kk','avans','iade','lab','fatura'].some(k=>entries(k,m).some(e=>e.docId===id))||!!(Mo(m).monthly||{})[id]}
 function monthDoctors(m){return S.doctors.filter(d=>d.pay!==false&&(d.active!==false||docHasData(m,d.id)))}
+const hasRep=m=>!!(Mo(m)||{}).rep;
 function calcDoc(m,d){
   const r=mget(m,d.id);const by=t=>sum(entries(t,m).filter(e=>e.docId===d.id).map(e=>e.amount));
-  const genel=docGenel(m,d.id),iade=by('iade'),s1=genel-iade,tek=by('lab'),s2=s1-tek,rate=r.rate!=null?+r.rate:(+d.rate||0),yuzde=s2*rate/100,avL=entries('avans',m).filter(e=>e.docId===d.id),avans=sum(avL.filter(e=>!isDaily(e)).map(e=>+e.amount||0)),gunluk=sum(avL.filter(isDaily).map(e=>+e.amount||0)),s3=yuzde-avans;
+  const genel=docGenel(m,d.id),iade=by('iade'),s1=genel-iade,tek=(hasRep(m)?sum(entries('lab',m).filter(e=>e.docId===d.id&&e.rep).map(e=>+e.amount||0)):by('lab'))+(+r.tekAy||0),s2=s1-tek,rate=r.rate!=null?+r.rate:(+d.rate||0),yuzde=s2*rate/100,avL=entries('avans',m).filter(e=>e.docId===d.id),avans=sum(avL.filter(e=>!isDaily(e)).map(e=>+e.amount||0)),gunluk=sum(avL.filter(isDaily).map(e=>+e.amount||0)),s3=yuzde-avans;
   const kk=by('kk'),fatGun=by('fatura'),fatura=+r.fatura||0,kkNet=Math.max(0,kk-fatura);
   const kkRate=r.kkRate!=null?+r.kkRate:(d.kkOn?((d.kkRate!==''&&d.kkRate!=null)?+d.kkRate:+S.settings.kkRate):0),kkKes=kkNet*kkRate/100,s4=s3-kkKes;
   const banka=(r.banka!=null)?+r.banka:(+d.banka||0),s5=s4-banka,sigorta=(r.sigorta!=null)?+r.sigorta:(+d.sigorta||0),s6=s5-sigorta;
   const impAdet=(d.implant||r.unit!=null)?(+r.implant||0):0,impTutar=impAdet*(r.unit!=null?+r.unit:(+d.implantUnit||0)),diger=+r.diger||0,net=s6+impTutar+diger;
   return{genel,iade,s1,tek,s2,rate,yuzde,avans,gunluk,s3,kk,fatGun,fatura,kkNet,kkRate,kkKes,s4,banka,s5,sigorta,s6,impAdet,impTutar,diger,net}}
 function calcTechs(m){
-  const lab=entries('lab',m),av=entries('avans',m);
+  const lab=entries('lab',m).filter(e=>!hasRep(m)||e.rep),av=entries('avans',m);
   const rows=S.technicians.map(t=>({t,es:lab.filter(e=>e.techId===t.id),avans:sum(av.filter(e=>e.techId===t.id&&!isDaily(e)).map(e=>e.amount))})).filter(x=>x.t.active!==false||x.es.length||x.avans);
   const orphan=lab.filter(e=>!e.techId||!techById(e.techId));if(orphan.length)rows.push({t:{id:'',name:'Excel aktarımı / atanmamış',active:true},es:orphan,avans:0});
   return rows.map(x=>{const total=sum(x.es.map(e=>e.amount));const byDoc={};x.es.forEach(e=>{const k=e.docId?docName(e.docId):'Klinik';byDoc[k]=(byDoc[k]||0)+(+e.amount||0)});return{t:x.t,count:x.es.length,total,avans:x.avans,net:total-x.avans,byDoc}})}
@@ -1942,93 +1943,103 @@ function techMonthlyForm(){const techs=S.technicians.filter(t=>t.active!==false)
    <button class="b p" data-act="tmAdd">Ekle</button></div><div id="tmList" style="margin-top:8px"></div>${techRepBox()}</div>`}
 function drawTechMonthly(){const el=$('tmList');if(!el)return;drawTechRep();const m=U.month,L=entries('lab',m).filter(e=>e.ay);
   el.innerHTML=L.length?`<table><thead><tr><th class="l">Teknisyen</th><th class="l">Doktor</th><th>Tutar</th><th class="l">Açıklama</th><th></th></tr></thead><tbody>${L.map(e=>`<tr><td class="l">${esc(techName(e.techId))}</td><td class="l">${e.docId?docLink(e.docId):'<span class="muted">klinik</span>'}</td><td>${fmt(e.amount)}</td><td class="l small">${esc(e.note||'')}</td><td><button class="b s d" data-act="tmDel" data-id="${e.id}">Sil</button></td></tr>`).join('')}
-   <tr class="tot"><td class="l">Toplam</td><td></td><td>${fmt(sum(L.map(e=>+e.amount||0)))}</td><td></td><td></td></tr></tbody></table>`:'<div class="muted small">Bu ay için ay sonu teknisyen girişi yok.</div>'}
+   <tr class="tot"><td class="l">Toplam</td><td></td><td>${fmt(sum(L.map(e=>+e.amount||0)))}</td><td></td><td></td></tr></tbody></table>`:'<div class="muted small">Bu ay için ay sonu teknisyen girişi yok.</div>';
+  if(hasRep(m))el.insertAdjacentHTML('afterbegin',`<div class="small" style="background:#eef6f5;border:1px solid var(--line);border-radius:9px;padding:8px 10px;margin-bottom:8px">Bu ay <b>ay sonu raporu</b> işlendi. Teknisyen ödemeleri ve doktorların teknisyen payı sadece rapordaki tutarlardan hesaplanıyor; gün gün girilen teknisyen işleri bu ayın hesabına katılmıyor. <button class="b s" data-act="repOff">Raporu kaldır, günlük kayıtlara dön</button></div>`);
+  const mo=Mo(m).monthly||{},TA=Object.keys(mo).filter(id=>mo[id]&&mo[id].tekAy!=null);
+  if(TA.length)el.insertAdjacentHTML('beforeend',`<h4 style="margin:12px 0 4px">Ay sonu raporundan doktorların teknisyen payı</h4><table><thead><tr><th class="l">Doktor</th><th>Teknisyen payı</th><th></th></tr></thead><tbody>${TA.map(id=>`<tr><td class="l">${docLink(id)}</td><td>${fmt(+mo[id].tekAy)}</td><td><button class="b s d" data-act="tekAyDel" data-id="${id}">Sil</button></td></tr>`).join('')}<tr class="tot"><td class="l">Toplam</td><td>${fmt(sum(TA.map(id=>+mo[id].tekAy||0)))}</td><td></td></tr></tbody></table>`)}
+ACT.repOff=async()=>{const m=U.month;if(!confirm('Bu ayın ay sonu raporu kaldırılsın mı? Rapordan gelen teknisyen kayıtları ve doktorların rapordaki teknisyen payları silinir, hesap yine günlük kayıtlardan yapılır. SSK ve banka tutarları kalır.'))return;
+  const p={rep:DEL,lab:{},monthly:{}};entries('lab',m).filter(e=>e.rep).forEach(e=>p.lab[e.id]=DEL);const mo=Mo(m).monthly||{};Object.keys(mo).forEach(id=>{if(mo[id]&&mo[id].tekAy!=null)p.monthly[id]={tekAy:DEL}});patchMonth(m,p)};
+ACT.tekAyDel=a=>{if(!confirm('Bu doktorun ay sonu teknisyen payı silinsin mi?'))return;patchMonth(U.month,{monthly:{[a.dataset.id]:{tekAy:DEL}}})};
 ACT.tmAdd=()=>{const tech=$('tmTech').value,v=parseNum($('tmAmt').value);if(!tech){toast('Teknisyen seçin');return}if(!v){$('tmAmt').focus();toast('Tutarı yazın');return}
   const m=U.month;patchMonth(m,{lab:{['a'+uid()]:{date:daysOfMonth(m).slice(-1)[0],ay:true,techId:tech,docId:$('tmDoc').value||null,amount:v,note:$('tmNote').value.trim(),...me(),at:Date.now()}}});
   $('tmAmt').value='';$('tmNote').value='';toast(`${techName(tech)}: ${fmt(v)} ₺ eklendi`)};
 ACT.tmDel=a=>{if(!confirm('Bu ay sonu teknisyen kaydı silinsin mi?'))return;patchMonth(U.month,{lab:{[a.dataset.id]:DEL}})};
 
-/* ================= AY SONU RAPORU (teknisyen, SSK, banka) — hızlı ekleme ================= */
+/* ================= AY SONU RAPORU (doktor: teknisyen/SSK/banka, teknisyen toplamları) — hızlı ekleme ================= */
 const TR={text:'',rows:null};
 const TR_F=[['tek','Teknisyen'],['sigorta','SSK'],['banka','Banka']];
 function techRepPrompt(){const docs=S.doctors.filter(d=>d.active!==false).map(d=>d.name),techs=S.technicians.filter(t=>t.active!==false).map(t=>t.name);
-  return`Bu ${S.settings.clinicName||'kliniğimizin'} ay sonu raporu (doktorların teknisyen, SSK ve banka tutarları). Raporu aşağıdaki biçimde, SADECE bu biçimde ve tek bir kod bloğu içinde yaz. Başka açıklama ekleme.
+  return`Bu ${S.settings.clinicName||'kliniğimizin'} ay sonu raporu. Raporu aşağıdaki biçimde, SADECE bu biçimde ve tek bir kod bloğu içinde yaz. Başka açıklama ekleme.
 
-TEKNİSYEN: <teknisyen adı>
-<doktor adı>: teknisyen <tutar>, ssk <tutar>, banka <tutar> (<kısa açıklama>)
-KLİNİK: teknisyen <tutar> (<açıklama>)
-TOPLAM: teknisyen <tutar>, ssk <tutar>, banka <tutar>
+DOKTORLAR:
+<doktor adı>: teknisyen <tutar>, ssk <tutar>, banka <tutar>
+TEKNİSYENLER:
+<teknisyen veya laboratuvar adı>: <tutar>
+TOPLAM: <teknisyenlerin altındaki genel toplam>
 
-Anlamları:
-- teknisyen: o doktorun teknisyen (lab) işlerinin tutarı
-- ssk: doktorun sigorta (SGK) primi
-- banka: doktora bankadan yatırılan tutar
+Rapor nasıl okunur:
+- Üst kısımda her doktor için bir satır var. "ssk" yazan tutar sigortadır, "banka/bankaya" yazan tutar doktora bankadan yatandır, "teknisyen" yazan tutar doktorun teknisyen (lab) payıdır.
+- Bir doktorun satırında yanında hiçbir şey yazmayan İLK tutar (ör. "Miray = 34.650 + 5.750 ssk + ...") teknisyen tutarıdır.
+- Doktor satırındaki "Toplam = ..." değerini yazma; o sadece o satırın toplamıdır.
+- "k.kartı", "iade", "avans", "geçen ay eksikti", "bakılsın", "var bakılsın" gibi notları tamamen yok say; bunlar için hiçbir şey yazma.
+- Bir doktorun satırında hangi alan yoksa o alanı yazma (ör. sadece ssk ve banka varsa: Kenan: ssk 11150, banka 28075). Hiç tutarı olmayan doktoru (sadece "bakılsın" yazanları) hiç yazma.
+- Alt kısımdaki isim listesi teknisyenlerin/laboratuvarların aylık toplamlarıdır; bunları TEKNİSYENLER bölümüne yaz. Altındaki çizginin altındaki sayı TOPLAM'dır.
 
 Kurallar:
-- Doktor isimlerini sadece şu listeden seç: ${docs.join(', ')}. "Dt." ön ekini yazma. Listede olmayan bir isim görürsen raporda yazdığı gibi yaz.
-${techs.length?`- Teknisyen isimlerini şu listeden seç: ${techs.join(', ')}. Raporda teknisyen adı yoksa TEKNİSYEN satırını yazma.\n`:''}- Her doktor için tek satır yaz. Raporda o doktor için olmayan alanı hiç yazma (ör. sadece banka varsa: Uğur: banka 20000).
-- Teknisyen işleri hasta hasta yazılmışsa doktor başına topla; iş türlerini ve adetleri parantez içinde kısaca yaz.
-- Tutarları sadece rakamla yaz (ör. 35000). TL, nokta veya "bin" yazma.
+- Doktor isimlerini sadece şu listeden seç: ${docs.join(', ')}. "Dt" ön ekini yazma. Listede olmayan bir isim görürsen raporda yazdığı gibi yaz.
+${techs.length?`- Teknisyen isimleri için bu listeyi kullan: ${techs.join(', ')}. Listede olmayanları raporda yazdığı gibi yaz.\n`:''}- Tutarları sadece rakamla yaz (ör. 34650). Nokta, TL veya "bin" yazma.
 - Bir rakamı net okuyamıyorsan o rakamın hemen arkasına (?) koy.
-- Raporda birden fazla teknisyen varsa her biri için yeni bir "TEKNİSYEN:" satırıyla başla.
-- Raporda toplamlar varsa TOPLAM satırına yaz; yazmadan önce doktor satırlarının toplamıyla karşılaştır, tutmuyorsa yanlış okuduğun rakamı tekrar incele.`}
-function trFields(str){// "teknisyen 12500, ssk 3000(?), banka 20000 (not)" → {tek,sigorta,banka,note,unsure}
-  const o={note:'',unsure:false};let t=String(str||'');const nm=t.match(/\(([^()?]*[^\d()?][^()]*)\)\s*$/);if(nm&&!/^\s*\?\s*$/.test(nm[1])){o.note=nm[1].trim();t=t.slice(0,nm.index)}
-  const low=t.toLocaleLowerCase('tr');const re=/(teknisyen|tek|lab|ssk|sgk|sigorta|banka)\s*[:=]?\s*(-?\d[\d.,]*)\s*(\(\?\)|\?)?/g;let m,any=false;
-  while((m=re.exec(low))){any=true;const k=/ssk|sgk|sigorta/.test(m[1])?'sigorta':m[1]==='banka'?'banka':'tek';o[k]=qNum(m[2]);if(m[3])o.unsure=true}
+- Yazmadan önce kontrol et: doktorların teknisyen tutarlarının toplamı ile TEKNİSYENLER bölümünün toplamı TOPLAM'a eşit olmalı. Eşit değilse yanlış okuduğun rakamı tekrar incele.`}
+function trFields(str){// "teknisyen 12500, ssk 3000(?), banka 20000" → {tek,sigorta,banka,note,unsure}
+  const o={note:'',unsure:false};let t=String(str||'');const nm=t.match(/\(([^()?]*[^\d()?][^()]*)\)\s*$/);if(nm){o.note=nm[1].trim();t=t.slice(0,nm.index)}
+  const low=t.toLocaleLowerCase('tr');const re=/(teknisyen|tek|lab|ssk|sgk|sigorta|bankaya|banka)\s*[:=]?\s*(-?\d[\d.,]*)\s*(\(\?\)|\?)?/g;let m,any=false;
+  while((m=re.exec(low))){any=true;const k=/ssk|sgk|sigorta/.test(m[1])?'sigorta':/banka/.test(m[1])?'banka':'tek';o[k]=qNum(m[2]);if(m[3])o.unsure=true}
   if(!any){const q=qSplit(t);if(q.amount!=null)o.tek=q.amount;if(q.note&&!o.note)o.note=q.note;if(q.unsure)o.unsure=true}
-  else{const rest=t.replace(/(teknisyen|tek|lab|ssk|sgk|sigorta|banka)\s*[:=]?\s*-?\d[\d.,]*\s*(\(\?\)|\?)?/gi,'').replace(/[,;|\s]+/g,' ').trim();if(rest&&!o.note)o.note=rest}
   return o}
-function techRepParse(text){const rows=[],errs=[],totals=[];let tech='',techRaw='';
+function techRepParse(text){const rows=[],errs=[],totals=[];let sec='doc';
   String(text||'').replace(/```[a-z]*/gi,'').split(/\r?\n/).forEach((raw,ln)=>{let s=raw.replace(/^[\s\-•*]+/,'').trim();if(!s)return;const low=s.toLocaleLowerCase('tr');
-    let mm=low.match(/^teknisyen\s*[:\-]\s*/);if(mm){techRaw=s.slice(mm[0].length).trim();const w=matchPerson(techRaw,true);tech=w&&w.startsWith('t:')?w.slice(2):'';if(!tech)errs.push(`${ln+1}. satır: "${techRaw}" teknisyen listesinde yok; aşağıdan seçin.`);return}
-    mm=low.match(/^(genel\s*)?toplam\s*[:\-]?\s*/);if(mm){totals.push({techRaw,...trFields(s.slice(mm[0].length))});return}
+    if(/^doktorlar\s*:?\s*$/.test(low)){sec='doc';return}if(/^(teknisyenler|laboratuvarlar|lablar)\s*:?\s*$/.test(low)){sec='tech';return}
+    let mm=low.match(/^(genel\s*)?toplam\s*[:=\-]?\s*/);if(mm){totals.push(trFields(s.slice(mm[0].length)));return}
     if(/^tarih\s*:/.test(low))return;
-    const ci=s.indexOf(':');let name,rest;if(ci>0){name=s.slice(0,ci).trim();rest=s.slice(ci+1)}else{const q=qSplit(s);name=q.name;rest=s.slice((q.name||'').length)}
-    const f=trFields(rest);if(f.tek==null&&f.sigorta==null&&f.banka==null){errs.push(`${ln+1}. satır okunamadı: "${s}"`);return}
-    const klinik=/^klinik$/.test(normName(name||''));let doc='';if(!klinik){const w=matchPerson(name||'',false);doc=w&&w.startsWith('d:')?w.slice(2):''}
-    rows.push({tech,techRaw,name,doc,klinik,tek:f.tek,sigorta:f.sigorta,banka:f.banka,note:f.note,unsure:f.unsure,line:ln+1,on:true})});
+    const ci=s.search(/[:=]/);let name,rest;if(ci>0){name=s.slice(0,ci).replace(/^dt\.?\s+/i,'').trim();rest=s.slice(ci+1)}else{const q=qSplit(s);name=q.name;rest=s.slice((q.name||'').length)}
+    if(sec==='tech'){const q=qSplit(rest);if(q.amount==null){errs.push(`${ln+1}. satır okunamadı: "${s}"`);return}
+      const w=matchPerson(name||'',true);rows.push({kind:'tech',name,tech:w&&w.startsWith('t:')?w.slice(2):'',amount:q.amount,note:q.note,unsure:q.unsure,line:ln+1,on:true});return}
+    const f=trFields(rest);if(f.tek==null&&f.sigorta==null&&f.banka==null)return;
+    const w=matchPerson(name||'',false);rows.push({kind:'doc',name,doc:w&&w.startsWith('d:')?w.slice(2):'',tek:f.tek,sigorta:f.sigorta,banka:f.banka,unsure:f.unsure,line:ln+1,on:true})});
   if(!rows.length)errs.push('Okunabilir satır bulunamadı. Talimattaki biçimi kullanın.');
   return{rows,errs,totals}}
 function techRepBox(){return`<details class="tmr" style="margin-top:14px"${TR.rows?' open':''}><summary style="cursor:pointer;font-weight:600">Ay sonu raporundan hızlı ekle (teknisyen, SSK, banka)</summary>
-  <div class="muted small" style="margin:6px 0 8px">Ay sonu raporunu (fotoğraf, PDF veya Excel) Claude'a talimatla birlikte verin, çıkan metni buraya yapıştırın. Teknisyen tutarları ay sonu teknisyen kaydı olarak eklenir; SSK ve banka tutarları aşağıdaki doktor tablosundaki Sigorta ve Banka sütunlarına yazılır.</div>
-  <div class="row" style="margin-bottom:6px"><button class="b" data-act="trPrompt">Claude talimatını kopyala</button>
-   <label class="f">Varsayılan teknisyen<select id="trTech"><option value="">— rapordan —</option>${S.technicians.filter(t=>t.active!==false).map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join('')}</select></label></div>
-  <textarea id="trText" rows="7" style="width:100%" placeholder="TEKNİSYEN: ...&#10;Doktor adı: teknisyen 12500, ssk 3200, banka 20000 (2 zirkon)&#10;KLİNİK: teknisyen 1500 (tamir)&#10;TOPLAM: teknisyen 14000, ssk 3200, banka 20000">${esc(TR.text)}</textarea>
+  <div class="muted small" style="margin:6px 0 8px">Ay sonu raporunun fotoğrafını Claude'a talimatla birlikte verin, çıkan metni buraya yapıştırın. Doktorların teknisyen, SSK ve banka tutarları doktor tablosundaki Teknisyen, Sigorta ve Banka sütunlarına; teknisyenlerin toplamları Teknisyen ödemelerine yazılır.</div>
+  <div class="row" style="margin-bottom:6px"><button class="b" data-act="trPrompt">Claude talimatını kopyala</button></div>
+  <textarea id="trText" rows="8" style="width:100%" placeholder="DOKTORLAR:&#10;Kenan: ssk 11150, banka 28075&#10;Miray: teknisyen 34650, ssk 5750, banka 12400&#10;TEKNİSYENLER:&#10;Doğan: 178500&#10;TOPLAM: 352735">${esc(TR.text)}</textarea>
   <div class="row" style="margin-top:6px"><button class="b p" data-act="trPreview">Önizle</button>${TR.rows?'<button class="b" data-act="trClear">Temizle</button>':''}</div>
   <div id="trPrev" style="margin-top:8px"></div></details>`}
 function drawTechRep(){const el=$('trPrev');if(!el||!TR.rows)return;const P=TR.rows,m=U.month,techs=S.technicians.filter(t=>t.active!==false),docs=S.doctors.filter(d=>d.active!==false);
-  const def=$('trTech')?$('trTech').value:'';P.rows.forEach(r=>{if(!r.tech&&def)r.tech=def});
-  const exist=entries('lab',m).filter(e=>e.ay);
-  const dupOf=r=>r.tek&&exist.some(e=>e.techId===r.tech&&(e.docId||'')===(r.klinik?'':r.doc)&&+e.amount===+r.tek);
-  const has=v=>v!=null&&v!=='';
-  const bad=r=>r.on&&((has(r.tek)&&r.tek&&!r.tech)||(!r.klinik&&!r.doc)||(r.klinik&&(has(r.sigorta)||has(r.banka))));
-  const on=P.rows.filter(r=>r.on),T=f=>sum(on.map(r=>+r[f]||0));
-  const chk=P.totals.map(t=>TR_F.filter(([f])=>t[f]!=null).map(([f,l])=>{const s=sum(P.rows.filter(r=>r.on&&(!t.techRaw||f!=='tek'||r.techRaw===t.techRaw)).map(r=>+r[f]||0)),ok=Math.abs(s-t[f])<1;
-    return`<div class="small" style="color:${ok?'var(--ok,#1a7f4b)':'var(--bad,#b3261e)'}">${l}: raporda ${fmt(t[f])} ₺ · satırlarda ${fmt(s)} ₺ ${ok?'✓ tutuyor':'✗ tutmuyor, rakamları kontrol edin'}</div>`}).join('')).join('');
-  const old=(r,f)=>{if(r.klinik||!r.doc||!has(r[f]))return'';const cur=mget(m,r.doc)[f];return cur!=null&&+cur!==+r[f]?`<div class="small muted">şu an ${fmt(+cur)}</div>`:''};
+  const has=v=>v!=null&&v!=='';const D=P.rows.map((r,i)=>[r,i]).filter(([r])=>r.kind==='doc'),Tc=P.rows.map((r,i)=>[r,i]).filter(([r])=>r.kind==='tech');
+  const badD=r=>r.on&&!r.doc,badT=r=>r.on&&!r.tech;
+  const exist=entries('lab',m).filter(e=>e.ay&&!e.docId);
+  const old=(r,f)=>{if(!r.doc||!has(r[f]))return'';const cur=mget(m,r.doc)[f==='tek'?'tekAy':f];return cur!=null&&+cur!==+r[f]?`<div class="small muted">şu an ${fmt(+cur)}</div>`:''};
   const num=(r,i,f)=>`<td><input class="num" style="width:92px" data-tri="${i}" data-trf="${f}" value="${has(r[f])?r[f]:''}">${old(r,f)}</td>`;
+  const sD=f=>sum(D.filter(([r])=>r.on).map(([r])=>+r[f]||0)),sT=sum(Tc.filter(([r])=>r.on).map(([r])=>+r.amount||0));
+  const line=(l,a,b)=>{const ok=Math.abs(a-b)<1;return`<div class="small" style="color:${ok?'var(--ok,#1a7f4b)':'var(--bad,#b3261e)'}">${l}: ${fmt(a)} ₺ · ${fmt(b)} ₺ ${ok?'✓ tutuyor':'✗ tutmuyor, rakamları kontrol edin'}</div>`};
+  let chk='';const tot=P.totals.find(t=>t.tek!=null);
+  if(tot){if(D.length&&sD('tek'))chk+=line('Raporun toplamı / doktorların teknisyen tutarları',tot.tek,sD('tek'));if(Tc.length)chk+=line('Raporun toplamı / teknisyen toplamları',tot.tek,sT)}
+  else if(D.length&&Tc.length)chk+=line('Doktorların teknisyen tutarları / teknisyen toplamları',sD('tek'),sT);
+  const docOpt=r=>`<option value="">— seçin${r.name?` (“${esc(r.name)}”)`:''} —</option>${docs.map(d=>`<option value="${d.id}" ${r.doc===d.id?'selected':''}>${esc(d.name)}</option>`).join('')}`;
+  const techOpt=r=>`<option value="">— seçin${r.name?` (“${esc(r.name)}”)`:''} —</option>${r.name&&!r.tech?`<option value="__new" ${r.tech==='__new'?'selected':''}>+ “${esc(r.name)}” yeni teknisyen olarak eklensin</option>`:''}${techs.map(t=>`<option value="${t.id}" ${r.tech===t.id?'selected':''}>${esc(t.name)}</option>`).join('')}`;
   el.innerHTML=`${P.errs.map(e=>`<div class="small" style="color:var(--bad,#b3261e)">${esc(e)}</div>`).join('')}${chk}
-  <div class="scroll"><table style="margin-top:6px"><thead><tr><th></th><th class="l">Doktor</th><th class="l">Teknisyen</th><th>Teknisyen işi</th><th>SSK</th><th>Banka</th><th class="l">Açıklama</th></tr></thead><tbody>${P.rows.map((r,i)=>`<tr${bad(r)||r.unsure?' style="background:#fff4e5"':''}>
-   <td><input type="checkbox" data-tri="${i}" data-trf="on" ${r.on?'checked':''}></td>
-   <td class="l"><select data-tri="${i}" data-trf="doc"><option value="__k" ${r.klinik?'selected':''}>Doktora bağlı değil (klinik)</option><option value="" ${!r.klinik&&!r.doc?'selected':''}>— seçin${r.name?` (“${esc(r.name)}”)`:''} —</option>${docs.map(d=>`<option value="${d.id}" ${!r.klinik&&r.doc===d.id?'selected':''}>${esc(d.name)}</option>`).join('')}</select></td>
-   <td class="l"><select data-tri="${i}" data-trf="tech"><option value="">${r.tek?'— seçin —':'—'}</option>${techs.map(t=>`<option value="${t.id}" ${r.tech===t.id?'selected':''}>${esc(t.name)}</option>`).join('')}</select></td>
-   ${num(r,i,'tek')}${num(r,i,'sigorta')}${num(r,i,'banka')}
-   <td class="l"><input style="min-width:150px" data-tri="${i}" data-trf="note" value="${esc(r.note||'')}">${dupOf(r)?'<div class="small" style="color:var(--bad,#b3261e)">Bu teknisyen kaydı bu ay zaten var</div>':''}${r.unsure?'<div class="small muted">Emin olunamadı, kontrol edin</div>':''}${r.klinik&&(has(r.sigorta)||has(r.banka))?'<div class="small" style="color:var(--bad,#b3261e)">SSK/banka için doktor seçin</div>':''}</td></tr>`).join('')}
-   <tr class="tot"><td></td><td class="l">Toplam (${on.length} satır)</td><td></td><td>${fmt(T('tek'))}</td><td>${fmt(T('sigorta'))}</td><td>${fmt(T('banka'))}</td><td></td></tr></tbody></table></div>
-  <div class="row" style="margin-top:8px"><button class="b p" data-act="trSave" ${on.some(bad)||!on.length?'disabled':''}>Hepsini ${monthName(m)} ayına işle</button>${on.some(bad)?'<span class="small muted">Turuncu satırlarda doktor veya teknisyen eksik.</span>':''}</div>`}
-ACT.trPrompt=()=>{const t=techRepPrompt();(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Talimat kopyalandı. Claude\'a raporla birlikte yapıştırın.',1),()=>{$('trText').value=t;toast('Kopyalanamadı; talimat kutuya yazıldı, oradan kopyalayın.',1)})};
+  ${D.length?`<h4 style="margin:10px 0 4px">Doktorlar</h4><div class="scroll"><table><thead><tr><th></th><th class="l">Doktor</th><th>Teknisyen</th><th>SSK</th><th>Banka</th></tr></thead><tbody>${D.map(([r,i])=>`<tr${badD(r)||r.unsure?' style="background:#fff4e5"':''}>
+   <td><input type="checkbox" data-tri="${i}" data-trf="on" ${r.on?'checked':''}></td><td class="l"><select data-tri="${i}" data-trf="doc">${docOpt(r)}</select>${r.unsure?'<div class="small muted">Emin olunamadı, kontrol edin</div>':''}</td>
+   ${num(r,i,'tek')}${num(r,i,'sigorta')}${num(r,i,'banka')}</tr>`).join('')}
+   <tr class="tot"><td></td><td class="l">Toplam</td><td>${fmt(sD('tek'))}</td><td>${fmt(sD('sigorta'))}</td><td>${fmt(sD('banka'))}</td></tr></tbody></table></div>`:''}
+  ${Tc.length?`<h4 style="margin:12px 0 4px">Teknisyenler</h4><div class="scroll"><table><thead><tr><th></th><th class="l">Teknisyen</th><th>Tutar</th><th class="l">Not</th></tr></thead><tbody>${Tc.map(([r,i])=>`<tr${badT(r)||r.unsure?' style="background:#fff4e5"':''}>
+   <td><input type="checkbox" data-tri="${i}" data-trf="on" ${r.on?'checked':''}></td><td class="l"><select data-tri="${i}" data-trf="tech">${techOpt(r)}</select></td>
+   <td><input class="num" style="width:100px" data-tri="${i}" data-trf="amount" value="${has(r.amount)?r.amount:''}"></td>
+   <td class="l small">${r.tech&&r.tech!=='__new'&&exist.some(e=>e.techId===r.tech&&+e.amount===+r.amount)?'<span style="color:var(--bad,#b3261e)">Bu ay aynı kayıt zaten var</span>':r.unsure?'Emin olunamadı':''}</td></tr>`).join('')}
+   <tr class="tot"><td></td><td class="l">Toplam</td><td>${fmt(sT)}</td><td></td></tr></tbody></table></div>`:''}
+  ${(()=>{const on=P.rows.filter(r=>r.on),bad=on.some(r=>r.kind==='doc'?badD(r):badT(r));return`<div class="row" style="margin-top:8px"><button class="b p" data-act="trSave" ${bad||!on.length?'disabled':''}>Hepsini ${monthName(m)} ayına işle</button>${bad?'<span class="small muted">Turuncu satırlarda doktor veya teknisyen seçilmemiş.</span>':''}</div>`})()}`}
+ACT.trPrompt=()=>{const t=techRepPrompt();(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Talimat kopyalandı. Claude\'a raporun fotoğrafıyla birlikte yapıştırın.',1),()=>{$('trText').value=t;toast('Kopyalanamadı; talimat kutuya yazıldı, oradan kopyalayın.',1)})};
 ACT.trPreview=()=>{TR.text=$('trText').value;TR.rows=techRepParse(TR.text);drawTechRep()};
 ACT.trClear=()=>{TR.text='';TR.rows=null;$('trText').value='';$('trPrev').innerHTML=''};
-ACT.trSave=()=>{const P=TR.rows;if(!P)return;const L=P.rows.filter(r=>r.on);if(!L.length)return;const m=U.month,d=daysOfMonth(m).slice(-1)[0],lab={},monthly={};let nt=0,ns=0,nb=0;
-  L.forEach(r=>{if(+r.tek){lab['a'+uid()]={date:d,ay:true,techId:r.tech,docId:r.klinik?null:r.doc,amount:+r.tek,note:(r.note||'').trim(),...me(),at:Date.now()};nt++}
-    if(!r.klinik&&r.doc){if(r.sigorta!=null&&r.sigorta!==''){(monthly[r.doc]=monthly[r.doc]||{}).sigorta=+r.sigorta;ns++}if(r.banka!=null&&r.banka!==''){(monthly[r.doc]=monthly[r.doc]||{}).banka=+r.banka;nb++}}});
-  const p={};if(nt)p.lab=lab;if(ns||nb)p.monthly=monthly;if(!nt&&!ns&&!nb){toast('İşlenecek tutar yok');return}
-  patchMonth(m,p);toast(`İşlendi: ${nt} teknisyen kaydı, ${ns} SSK, ${nb} banka`,1);TR.text='';TR.rows=null};
+ACT.trSave=async()=>{const P=TR.rows;if(!P)return;const L=P.rows.filter(r=>r.on);if(!L.length)return;const m=U.month,d=daysOfMonth(m).slice(-1)[0],lab={},monthly={},newT={};let nd=0,nt=0;
+  L.forEach(r=>{if(r.kind==='doc'){const o={};[['tek','tekAy'],['sigorta','sigorta'],['banka','banka']].forEach(([f,k])=>{if(r[f]!=null&&r[f]!=='')o[k]=+r[f]});if(Object.keys(o).length){monthly[r.doc]=Object.assign(monthly[r.doc]||{},o);nd++}}
+    else{let tid=r.tech;if(tid==='__new'){const k=normName(r.name);tid=newT[k]||(newT[k]=uid())}if(+r.amount){lab['a'+uid()]={date:d,ay:true,rep:true,techId:tid,docId:null,amount:+r.amount,note:'Ay sonu raporu',...me(),at:Date.now()};nt++}}});
+  const nn=Object.entries(newT);if(nn.length){const t={};nn.forEach(([k,id],j)=>{const r=L.find(x=>x.kind==='tech'&&normName(x.name)===k);t[id]={name:r.name,active:true,order:maxOrder(S.technicians)+j}});await patchSettings({technicians:t})}
+  const p={};if(nt)p.lab=lab;if(nd)p.monthly=monthly;p.rep={at:Date.now(),...me()};if(!nt&&!nd){toast('İşlenecek tutar yok');return}
+  patchMonth(m,p);toast(`İşlendi: ${nd} doktor, ${nt} teknisyen${nn.length?` (${nn.length} yeni teknisyen eklendi)`:''}`,1);TR.text='';TR.rows=null};
 document.addEventListener('change',ev=>{const t=ev.target;if(!t.dataset||t.dataset.tri==null||!TR.rows)return;const r=TR.rows.rows[+t.dataset.tri],f=t.dataset.trf;
-  if(f==='on')r.on=t.checked;else if(f==='tech')r.tech=t.value;else if(f==='doc'){r.klinik=t.value==='__k';r.doc=r.klinik?'':t.value}else if(['tek','sigorta','banka'].includes(f)){r[f]=t.value.trim()===''?null:parseNum(t.value);r.unsure=false}else if(f==='note')r.note=t.value;
-  if(f!=='note')drawTechRep()});
-document.addEventListener('change',ev=>{if(ev.target&&ev.target.id==='trTech'&&TR.rows)drawTechRep()});
+  if(f==='on')r.on=t.checked;else if(f==='tech')r.tech=t.value;else if(f==='doc')r.doc=t.value;else if(['tek','sigorta','banka','amount'].includes(f)){r[f]=t.value.trim()===''?null:parseNum(t.value);r.unsure=false}
+  drawTechRep()});
 
 /* ================= AYLIK VERİLERİ GÖRSEL (PNG) OLARAK İNDİR ================= */
 // Tablolar tuvale (canvas) çizilir; hiçbir dış kütüphane kullanılmaz.

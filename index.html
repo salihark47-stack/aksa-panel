@@ -663,17 +663,25 @@ INPUT.push(t=>{if(t.id==='ledKK'||t.id==='ledFat'){const s=(parseNum(($('ledKK')
 
 /* ================= AYLIK HESAP (yönetici) ================= */
 const CF=['genel','iade','s1','tek','s2','yuzde','avans','s3','kk','kkNet','kkKes','s4','s5','s6','impTutar','net'];
+const kkDocRate=d=>d.kkOn?((d.kkRate!==''&&d.kkRate!=null)?+d.kkRate:+S.settings.kkRate):0;
+function ovrList(m,docs){const kk=[],rt=[];docs.forEach(d=>{const r=mget(m,d.id);if(r.kkRate!=null&&+r.kkRate!==kkDocRate(d))kk.push(d);if(r.rate!=null&&+r.rate!==+(d.rate||0))rt.push(d)});return{kk,rt}}
+function ovrBar(m,docs){const{kk,rt}=ovrList(m,docs);if(!kk.length&&!rt.length)return'';
+  return`<div class="card noprint" style="background:#fff8ec;border-color:#f0d9a8"><b>Bu ay için doktor ayarlarından farklı oranlar var</b> (geçmiş Excel aktarımından gelmiş olabilir). Tabloda * ile işaretli.
+   ${kk.length?`<div class="small" style="margin-top:6px">KK kesinti oranı: ${kk.map(d=>`${esc(d.name)} bu ay %${fmt(+mget(m,d.id).kkRate)}, ayarda %${fmt(kkDocRate(d))}`).join(' · ')} <button class="b s p" data-act="ovrReset" data-f="kkRate">KK oranlarını doktor ayarlarına döndür</button></div>`:''}
+   ${rt.length?`<div class="small" style="margin-top:6px">Yüzde: ${rt.map(d=>`${esc(d.name)} bu ay %${fmt(+mget(m,d.id).rate)}, ayarda %${fmt(+d.rate||0)}`).join(' · ')} <button class="b s" data-act="ovrReset" data-f="rate">Yüzdeleri doktor ayarlarına döndür</button></div>`:''}</div>`}
+ACT.ovrReset=a=>{const m=U.month,f=a.dataset.f,{kk,rt}=ovrList(m,monthDoctors(m)),L=f==='kkRate'?kk:rt;if(!L.length)return;if(!confirm(`${monthName(m)} için ${L.length} doktorun ${f==='kkRate'?'KK kesinti oranı':'yüzdesi'} doktor ayarlarındaki değere döndürülsün mü?`))return;
+  const mo={};L.forEach(d=>mo[d.id]={[f]:DEL});patchMonth(m,{monthly:mo}).then(()=>{if(U.tab==='aylik')renderAylik()});toast('Oranlar doktor ayarlarına döndürüldü',1)};
 function renderAylik(){
   const m=U.month,docs=monthDoctors(m);
   const rows=docs.map(d=>{const c=calcDoc(m,d),r=mget(m,d.id);
     const inp=(f,val,ph,on=true)=>on?`<td class="in"><input inputmode="decimal" data-mon="${d.id}" data-field="${f}" value="${val!=null&&val!==''&&+val!==0?fmt(val):''}" placeholder="${ph}" ${f==='diger'&&r.digerNote?`title="${esc(r.digerNote)}" style="background:#fff8e6"`:''}></td>`:'<td class="muted">—</td>';
     const cell=(f,cls='')=>`<td id="c-${d.id}-${f}" class="${cls}">${fmtc(c[f])}</td>`;
     return`<tr><td class="l"><b>${docLink(d.id,d.name)}</b>${d.active===false?' <span class="muted small">(ayrıldı)</span>':''}</td>${cell('genel')}${cell('iade')}${cell('s1')}${cell('tek')}${cell('s2')}<td title="${r.rate!=null?'Bu ay için Excel\'den gelen oran':''}">%${fmt(c.rate)}${r.rate!=null&&+r.rate!==+d.rate?'*':''}</td>${cell('yuzde')}${cell('avans')}${cell('s3')}${cell('kk')}
-    ${inp('fatura',r.fatura,'0')}${cell('kkNet')}<td id="c-${d.id}-kkKes" title="Oran: %${fmt(c.kkRate)}">${d.kkOn?fmtc(c.kkKes):'<span class="muted">yok</span>'}</td>${cell('s4')}
+    ${inp('fatura',r.fatura,'0')}${cell('kkNet')}<td id="c-${d.id}-kkKes" title="Oran: %${fmt(c.kkRate)}${r.kkRate!=null?' (bu ay için Excel\'den gelen oran)':''}">${d.kkOn?fmtc(c.kkKes)+(r.kkRate!=null&&+r.kkRate!==kkDocRate(d)?'*':''):'<span class="muted">yok</span>'}</td>${cell('s4')}
     ${inp('banka',r.banka,fmt(+d.banka||0))}${cell('s5')}${inp('sigorta',r.sigorta,fmt(+d.sigorta||0))}${cell('s6')}
     ${inp('implant',r.implant,'0',!!d.implant||r.unit!=null)}${cell('impTutar')}${inp('diger',r.diger,'0')}${cell('net','netc')}</tr>`}).join('');
   main.innerHTML=`<div class="printhead"><h2>${esc(S.settings.clinicName||'')} — ${monthName(m)} Aylık Hesap</h2></div>
-  ${lockBar()}${imgBar()}<div class="card"><div class="row between"><h2 style="margin:0">Doktor ödemeleri</h2>${monthBar()}
+  ${lockBar()}${imgBar()}${ovrBar(m,docs)}<div class="card"><div class="row between"><h2 style="margin:0">Doktor ödemeleri</h2>${monthBar()}
     <div class="row noprint"><button class="b s" data-act="xlsMonth">Ayı Excel'e aktar</button><button class="b s" data-act="print">Yazdır / PDF</button><button class="b s p" data-act="mailMonth">Ay sonu raporunu e-postayla gönder</button></div></div>
     <p class="muted small noprint">Sütun başlığına tıklayınca o sütuna göre sıralanır (tekrar tıklayınca ters çevrilir). Doktorun adına tıklayınca ayrıntılı raporu açılır. <b>Fatura</b> sütunu doktorun getirdiği dış faturadır, ay sonunda siz girersiniz (föydeki günlük faturalar buraya eklenmez). Fatura, banka, sigorta, implant adedi ve "diğer" alanlarını tabloya yazın. Banka/sigorta boş kalırsa doktorun varsayılan değeri kullanılır. "Diğer"e eksi değer de yazılabilir.</p>
     <div class="scroll"><table class="sticky1" data-sort="aylik"><thead><tr><th class="l">Doktor</th><th>Genel</th><th>İade</th><th>Sonuç</th><th>Teknisyen</th><th>Sonuç</th><th>Oran</th><th>Yüzde</th><th>Avans</th><th>Sonuç</th><th>KK</th><th>Fatura</th><th>KK − Fatura</th><th>KK kesinti</th><th>Sonuç</th><th>Banka</th><th>Sonuç</th><th>Sigorta</th><th>Sonuç</th><th>İmplant adet</th><th>İmplant tutar</th><th>Diğer (+/−)</th><th>NET ÖDEME</th></tr></thead>

@@ -2146,9 +2146,14 @@ function tblCanvas(sections,head){const SC=2,P=28,RH=26,HH=30,FS=13,c=document.c
     if(s.note){x.textAlign='left';x.font=font(400,12);x.fillStyle='#5f6e78';x.fillText(s.note,P,y+12);y+=22}y+=22});
   x.textAlign='right';x.font=font(400,11);x.fillStyle='#8a979f';x.fillText(`${S.settings.clinicName||''} · ${new Date().toLocaleString('tr-TR')}`,W-P,H-14);return c}
 const nf=v=>v?fmt(Math.round(v)):'';
-function secAysonu(m){const docs=monthDoctors(m),cs=docs.map(d=>calcDoc(m,d));const H=['Doktor','Genel','İade','Teknisyen','Matrah','%','Pay','Avans','KK','Fatura','KK kesinti','Banka','Sigorta','İmplant','Diğer','NET ÖDEME'];
-  const row=(n,c)=>{const r=[n,nf(c.genel),nf(c.iade),nf(c.tek),nf(c.s2),c.rate?'%'+fmt(c.rate):'',nf(c.yuzde),nf(c.avans),nf(c.kk),nf(c.fatura),nf(c.kkKes),nf(c.banka),nf(c.sigorta),nf(c.impTutar),c.diger?fmt(Math.round(c.diger)):'',fmt(Math.round(c.net))];r._b={15:1,0:1};return r};
-  const T=f=>sum(cs.map(c=>c[f]));const foot=['TOPLAM',nf(T('genel')),nf(T('iade')),nf(T('tek')),nf(T('s2')),'',nf(T('yuzde')),nf(T('avans')),nf(T('kk')),nf(T('fatura')),nf(T('kkKes')),nf(T('banka')),nf(T('sigorta')),nf(T('impTutar')),nf(T('diger')),fmt(Math.round(T('net')))];
+function secAysonu(m){const docs=monthDoctors(m),cs=docs.map(d=>calcDoc(m,d));
+  // Aylık Hesap ekranındaki tabloyla aynı sütunlar ve sıra
+  const COLS=[['genel','Genel'],['iade','İade'],['s1','Sonuç',1],['tek','Teknisyen'],['s2','Sonuç',1],['rate','Oran'],['yuzde','Yüzde'],['avans','Avans'],['s3','Sonuç',1],['kk','KK'],['fatura','Fatura'],['kkNet','KK − Fatura'],['kkKes','KK kesinti'],['s4','Sonuç',1],['banka','Banka'],['s5','Sonuç',1],['sigorta','Sigorta'],['s6','Sonuç',1],['impAdet','İmplant adet'],['impTutar','İmplant tutar'],['diger','Diğer (+/−)'],['net','NET ÖDEME',1]];
+  const H=['Doktor',...COLS.map(c=>c[1])];
+  const val=(c,f,res)=>f==='rate'?(c.rate?'%'+fmt(c.rate):''):res?fmt(Math.round(c[f]||0)):nf(c[f]);
+  const bold={0:1};COLS.forEach((c,i)=>{if(c[0]==='net')bold[i+1]=1});
+  const row=(n,c)=>{const r=[n,...COLS.map(([f,,res])=>val(c,f,res))];r._b=bold;return r};
+  const T=f=>sum(cs.map(c=>+c[f]||0));const foot=['TOPLAM',...COLS.map(([f,,res])=>f==='rate'?'':res?fmt(Math.round(T(f))):nf(T(f)))];
   const out=[{title:'Ay sonu — doktor ödemeleri',headers:H,rows:docs.map((d,i)=>row(d.name,cs[i])),foot}];
   const tc=calcTechs(m).filter(x=>x.total||x.avans);if(tc.length)out.push({title:'Teknisyen ödemeleri',headers:['Teknisyen','İş sayısı','Toplam iş','Avans','Ödenecek'],rows:tc.map(x=>[x.t.name,String(x.count),nf(x.total),nf(x.avans),fmt(Math.round(x.net))]),foot:['TOPLAM','',nf(sum(tc.map(x=>x.total))),nf(sum(tc.map(x=>x.avans))),fmt(Math.round(sum(tc.map(x=>x.net))))]});
   const dl=dailyList(m);if(dl.length)out.push({title:'Günlük ödemeler (avanstan düşülmez)',headers:['Kişi','Gün','Toplam'],rows:dl.map(x=>[x.name,String(x.gun),fmt(x.tot)]),foot:['TOPLAM','',fmt(sum(dl.map(x=>x.tot)))]});
